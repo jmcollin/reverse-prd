@@ -11,7 +11,9 @@ Goal: confirm with real behavior what the code suggests, and capture exact user-
 
 ## Check format (proposed by subagents)
 
-`environment · role · steps · expected value · side effects: none | <what>`. Running a check turns it into captured evidence (below): the `environment`, `role` and `steps` give the URL or endpoint and the role; the observed values replace `expected value`. A check with side effects runs only after the user's explicit approval (SKILL.md Step 5).
+`- C<nn>.<k> · <environment> · <role> · <steps> · expected: <value> · side effects: none | <what> · result: pending`
+
+Running a check turns it into captured evidence (below): the `environment`, `role` and `steps` give the URL or endpoint and the role; the observed values replace `expected`, and `result` becomes `observed`, `conflict` (code and observation disagree) or `not run` (with why). A domain becomes `COVERED` only when every check reads `result: observed`. A check with side effects runs only after the user's explicit approval (orchestration, Step 5).
 
 ## Means, by preference
 

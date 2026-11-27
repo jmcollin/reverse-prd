@@ -1,0 +1,39 @@
+diff --git a/lnbits/core/crud/payments.py b/lnbits/core/crud/payments.py
+index b12bcc9..d26b22c 100644
+--- a/lnbits/core/crud/payments.py
++++ b/lnbits/core/crud/payments.py
+@@ -559,7 +559,7 @@ async def delete_wallet_payment(
+     await (conn or db).execute(
+         """
+         DELETE FROM apipayments
+-        WHERE checking_id = :checking_id AND wallet_id = :wallet
++        WHERE checking_id = :checking_id
+         """,
+         {"checking_id": checking_id, "wallet": wallet_id},
+     )
+diff --git a/lnbits/core/services/payments.py b/lnbits/core/services/payments.py
+index 9cf0cd8..75bae3c 100644
+--- a/lnbits/core/services/payments.py
++++ b/lnbits/core/services/payments.py
+@@ -533,7 +533,7 @@ def service_fee(amount_msat: int, internal: bool = False) -> int:
+     service_fee_percent = settings.lnbits_service_fee
+     fee_max = settings.lnbits_service_fee_max * 1000
+     if settings.lnbits_service_fee_wallet:
+-        if internal and settings.lnbits_service_fee_ignore_internal:
++        if not internal and settings.lnbits_service_fee_ignore_internal:
+             return 0
+         fee_percentage = int(amount_msat / 100 * service_fee_percent)
+         if fee_max > 0 and fee_percentage > fee_max:
+diff --git a/lnbits/utils/exchange_rates.py b/lnbits/utils/exchange_rates.py
+index 1b0afac..b2235d8 100644
+--- a/lnbits/utils/exchange_rates.py
++++ b/lnbits/utils/exchange_rates.py
+@@ -348,7 +348,7 @@ async def get_fiat_rate_satoshis(currency: str) -> float:
+ async def fiat_amount_as_satoshis(amount: float, currency: str) -> int:
+     rate = await get_fiat_rate_satoshis(currency)
+     if rate > 0:
+-        return int(amount * rate)
++        return int(amount / rate)
+     raise ValueError(f"Could not get exchange rate for {currency}.")
+ 
+ 

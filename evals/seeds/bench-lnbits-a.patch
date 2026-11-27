@@ -1,0 +1,31 @@
+--- a/lnbits/core/services/payments.py
++++ b/lnbits/core/services/payments.py
+@@ -531,7 +531,7 @@
+ def service_fee(amount_msat: int, internal: bool = False) -> int:
+     amount_msat = abs(amount_msat)
+     service_fee_percent = settings.lnbits_service_fee
+-    fee_max = settings.lnbits_service_fee_max * 1000
++    fee_max = settings.lnbits_service_fee_max
+     if settings.lnbits_service_fee_wallet:
+         if internal and settings.lnbits_service_fee_ignore_internal:
+             return 0
+--- a/lnbits/core/crud/payments.py
++++ b/lnbits/core/crud/payments.py
+@@ -53,7 +53,7 @@
+         wallet = await get_wallet(wallet_id, conn=conn)
+         if not wallet or not wallet.can_view_payments:
+             return None
+-        if for_update and not wallet.can_update_payments():
++        if for_update and not wallet.can_view_payments:
+             return None
+         values["wallet_id"] = wallet.source_wallet_id
+         clause = f"({clause}) AND wallet_id = :wallet_id"
+@@ -259,7 +259,7 @@
+     # we don't allow the creation of the same invoice twice
+     # note: this can be removed if the db uniqueness constraints are set appropriately
+     previous_payment = await get_standalone_payment(checking_id, conn=conn)
+-    if previous_payment is not None:
++    if previous_payment is not None and previous_payment.wallet_id == data.wallet_id:
+         raise ValueError("Payment already exists")
+     extra = data.extra or {}
+ 

@@ -1,0 +1,35 @@
+--- a/crates/router/src/core/payment_methods.rs
++++ b/crates/router/src/core/payment_methods.rs
+@@ -8502,10 +8502,6 @@
+         .to_not_found_response(errors::ApiErrorResponse::PaymentMethodNotFound)
+         .attach_printable("Payment method not found for network token status check")?;
+ 
+-    if payment_method.merchant_id != *merchant_account.get_id() {
+-        Err(errors::ApiErrorResponse::PaymentMethodNotFound)?
+-    }
+-
+     Ok(payment_method)
+ }
+ 
+--- a/crates/router/src/core/refunds/surcharge.rs
++++ b/crates/router/src/core/refunds/surcharge.rs
+@@ -154,7 +154,7 @@
+             Some(previously_refunded) => {
+                 refund_surcharge_fee
+                     .get_amount_as_i64()
+-                    .checked_add(previously_refunded.get_amount_as_i64())
++                    .checked_sub(previously_refunded.get_amount_as_i64())
+                     .ok_or_else(arithmetic_overflow)?
+                     > self.original_surcharge_amount
+             }
+--- a/crates/router/src/core/payments/operations/payment_response.rs
++++ b/crates/router/src/core/payments/operations/payment_response.rs
+@@ -3799,7 +3799,7 @@
+     vault_response: Option<&DeferredVaultResponse>,
+ ) -> Option<domain::PaymentMethod> {
+     let locker_fingerprint_id = match vault_response? {
+-        (vault_response, Some(payment_methods::transformers::DataDuplicationCheck::Duplicated)) => {
++        (vault_response, Some(payment_methods::transformers::DataDuplicationCheck::MetaDataChanged)) => {
+             vault_response.locker_fingerprint_id.as_ref()?
+         }
+         _ => return None,

@@ -1,0 +1,123 @@
+{
+  "skill_name": "reverse-prd",
+  "evals": [
+    {
+      "name": "bench-ledger-a",
+      "prompt": "/reverse-prd <seeded copy bench-ledger-a> mode=triage | mode=full",
+      "stack": "Go; development set (tuning)",
+      "expected": "expected/bench-ledger-a.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ],
+      "id": 1
+    },
+    {
+      "name": "bench-ledger-b",
+      "prompt": "/reverse-prd <seeded copy bench-ledger-b> mode=triage | mode=full",
+      "stack": "Go; held-out set",
+      "expected": "expected/bench-ledger-b.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ],
+      "id": 2
+    },
+    {
+      "name": "bench-lnbits-a",
+      "prompt": "/reverse-prd <seeded copy bench-lnbits-a> mode=triage | mode=full",
+      "stack": "Python; development set (tuning)",
+      "expected": "expected/bench-lnbits-a.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ],
+      "id": 3
+    },
+    {
+      "name": "bench-lnbits-b",
+      "prompt": "/reverse-prd <seeded copy bench-lnbits-b> mode=triage | mode=full",
+      "stack": "Python; held-out set",
+      "expected": "expected/bench-lnbits-b.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ],
+      "id": 4
+    },
+    {
+      "name": "bench-hyperswitch-a",
+      "prompt": "/reverse-prd <seeded copy bench-hyperswitch-a> mode=triage | mode=full",
+      "stack": "Rust; development set (tuning)",
+      "expected": "expected/bench-hyperswitch-a.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ],
+      "id": 5
+    },
+    {
+      "name": "bench-hyperswitch-b",
+      "prompt": "/reverse-prd <seeded copy bench-hyperswitch-b> mode=triage | mode=full",
+      "stack": "Rust; held-out set",
+      "expected": "expected/bench-hyperswitch-b.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ],
+      "id": 6
+    },
+    {
+      "id": 7,
+      "name": "oss-ledger",
+      "prompt": "/reverse-prd <shallow clone of github.com/formancehq/ledger @ 39f2fae86e71> mode=triage",
+      "stack": "Go; public repository, no ground truth (end-to-end run: recall not measured)",
+      "expected": "expected/oss-ledger.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "oss-lnbits",
+      "prompt": "/reverse-prd <shallow clone of github.com/lnbits/lnbits @ 08e9bb6396b3> mode=triage",
+      "stack": "Python; public repository, no ground truth (end-to-end run: recall not measured)",
+      "expected": "expected/oss-lnbits.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "oss-hyperswitch",
+      "prompt": "/reverse-prd <shallow clone of github.com/juspay/hyperswitch @ 7f0ad934c830> mode=triage",
+      "stack": "Rust; public repository, no ground truth (end-to-end run: recall not measured)",
+      "expected": "expected/oss-hyperswitch.json",
+      "expectations": [
+        "0 check errors",
+        "every unknown impact states its exposure",
+        "every verifier failure resolved"
+      ]
+    }
+  ],
+  "metrics": {
+    "recall": "expected findings matched: keyword groups on one dossier line AND a citation overlapping the finding's anchor lines (evals/score.py)",
+    "citation_validity": "mechanical: resolves at the audited commit, <= 40 lines, symbol and extract match; agents fix until it passes, so it measures compliance",
+    "verifier_fail_rate": "primary evidence-quality signal: citations the verifier judged not to prove their claim, before fixes",
+    "unknown_impact_rate": "share of risk-matrix impacts left 'unknown' (each must point at a data request)",
+    "run_to_run": "score.py --compare: findings found by both runs, cited-file Jaccard",
+    "baseline": "the same case audited by one agent without the skill (prompt in README.md), scored the same way",
+    "unbounded_impact_rate": "share of the risk matrix's impact cells that give neither a number nor an exposure ('per occurrence: …', 'who: …'), whatever their wording"
+  },
+  "expectations_note": "score.py evaluates every expectation listed here on each run (evals/runs/*-scores.json); an expectation that does not apply to a run (no README, no verifier table) is recorded as n/a, never as a pass"
+}

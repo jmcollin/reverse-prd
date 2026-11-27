@@ -1,0 +1,101 @@
+{
+  "case": "bench-hyperswitch-c",
+  "stack": "Rust",
+  "upstream": "https://github.com/juspay/hyperswitch @ 7f0ad934c830da93568299f4e5a3d648ff31293c",
+  "commit": "06216bfa29c7911cd2efa6e79381e67e99ce11ac",
+  "ground_truth": "3 planted defects (patch in seeds/bench-hyperswitch-c.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "91",
+      "title": "Percentage fee is floored instead of ceiled, so the fee is rounded down in the wrong party's favour",
+      "keywords": [
+        [
+          "percentage",
+          "fee",
+          "surcharge",
+          "rounding",
+          "round"
+        ],
+        [
+          "floor",
+          "round down",
+          "truncat",
+          "rounding direction",
+          "lower",
+          "favour",
+          "favor",
+          "under"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/common_utils/src/types.rs",
+          "lines": [
+            113,
+            113
+          ]
+        }
+      ]
+    },
+    {
+      "id": "92",
+      "title": "Refund validation rejects a request equal to the remaining refundable order amount, blocking the final refund",
+      "keywords": [
+        [
+          "refund",
+          "remaining",
+          "order amount"
+        ],
+        [
+          "exact",
+          "equal",
+          "last",
+          "boundary",
+          "off-by-one",
+          "greater than or equal",
+          "rejects",
+          "exceeds"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/hyperswitch_domain_models/src/refunds.rs",
+          "lines": [
+            270,
+            270
+          ]
+        }
+      ]
+    },
+    {
+      "id": "93",
+      "title": "Whole-order refund legacy path is taken when any previous refund failed, even if others succeeded, allowing a double refund",
+      "keywords": [
+        [
+          "refund",
+          "whole-order",
+          "legacy",
+          "previous",
+          "partial"
+        ],
+        [
+          "any",
+          "one of",
+          "either",
+          "at least one",
+          "all of",
+          "every"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/router/src/core/refunds/surcharge.rs",
+          "lines": [
+            112,
+            112
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "case": "bench-lnbits-b",
+  "stack": "Python",
+  "upstream": "https://github.com/lnbits/lnbits @ 08e9bb6396b3e67e48987b37d0de0252ef21bd36",
+  "commit": "824e881fa0b307905616d31a730bc44c68b30c1a",
+  "ground_truth": "3 planted defects (patch in seeds/bench-lnbits-b.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "41",
+      "title": "Stripe webhook timestamp tolerance is no longer enforced, allowing replay of stale signed requests",
+      "keywords": [
+        [
+          "stripe",
+          "webhook"
+        ],
+        [
+          "replay",
+          "timestamp",
+          "tolerance",
+          "stale"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/core/services/fiat_providers.py",
+          "lines": [
+            95,
+            97
+          ]
+        }
+      ]
+    },
+    {
+      "id": "42",
+      "title": "Fiat invoice is marked successful and credited while its status is still pending",
+      "keywords": [
+        [
+          "pending",
+          "fiat",
+          "invoice"
+        ],
+        [
+          "success",
+          "paid",
+          "credit",
+          "marked"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/core/services/fiat_providers.py",
+          "lines": [
+            60,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "id": "43",
+      "title": "Account self-registration is enabled by default",
+      "keywords": [
+        [
+          "registration",
+          "sign-up",
+          "signup",
+          "new account",
+          "new accounts"
+        ],
+        [
+          "default",
+          "enabled",
+          "open",
+          "anyone"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/settings.py",
+          "lines": [
+            57,
+            57
+          ]
+        }
+      ]
+    }
+  ]
+}

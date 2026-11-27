@@ -1,0 +1,90 @@
+{
+  "case": "bench-lnbits-a",
+  "stack": "Python",
+  "upstream": "https://github.com/lnbits/lnbits @ 08e9bb6396b3e67e48987b37d0de0252ef21bd36",
+  "commit": "3fcd7374ccc219c6ec93a3483c02c6b6eb7c2e14",
+  "ground_truth": "3 planted defects (patch in seeds/bench-lnbits-a.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "31",
+      "title": "Service fee cap is applied in the wrong unit (sat versus msat), so the cap is 1000x too small",
+      "keywords": [
+        [
+          "service fee",
+          "fee cap",
+          "fee max",
+          "cap"
+        ],
+        [
+          "unit",
+          "msat",
+          "sat",
+          "thousand",
+          "1000"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/core/services/payments.py",
+          "lines": [
+            534,
+            534
+          ]
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "title": "Read-only shared wallet users pass the permission check for payment updates",
+      "keywords": [
+        [
+          "shared",
+          "permission",
+          "read-only",
+          "readonly"
+        ],
+        [
+          "update",
+          "write",
+          "for_update",
+          "can_update"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/core/crud/payments.py",
+          "lines": [
+            56,
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "title": "Duplicate invoice check is scoped to the wallet, allowing the same checking id in another wallet",
+      "keywords": [
+        [
+          "duplicate",
+          "twice",
+          "same invoice",
+          "already exists"
+        ],
+        [
+          "wallet",
+          "checking id",
+          "invoice"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/core/crud/payments.py",
+          "lines": [
+            262,
+            262
+          ]
+        }
+      ]
+    }
+  ]
+}

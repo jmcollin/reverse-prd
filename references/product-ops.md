@@ -11,7 +11,7 @@ Read before the first domain. Purpose: fill the **Touchpoints**, **Notifications
 
 ## Ops / support
 
-- **Recovery tools**: console commands (`artisan`, Symfony `Command`, `bin/console`, NestJS CLI, `scripts/`), admin controllers or back-office buttons with replay / retry / resync / force-status actions. Note who can run them.
+- **Recovery tools**: console commands (Django `manage.py` commands, Rails tasks, Go and Rust CLI binaries, `artisan`, `bin/console`, NestJS CLI, `scripts/`), admin controllers or back-office buttons with replay / retry / resync / force-status actions. Note who can run them.
 - **Observability**: logger calls on failure paths (level, and whether the business ID is logged), error tracking / APM captures, metrics, alert hooks.
-- **Silent failures**: `catch` blocks that only return or continue, exceptions swallowed without a log, PHP `@` suppression, `.catch(() => {})`, `except: pass`, empty job `failed()` handlers, exhausted retries with no DLQ. Each one is a candidate risk row with `file:line`.
+- **Silent failures**: `catch` blocks that only return or continue, exceptions swallowed without a log, PHP `@` suppression, `.catch(() => {})`, `except: pass`, Go `_ = err` or `if err != nil { return nil }`, Rust `let _ =` / `.ok()` / `unwrap_or_default()` on a fallible write, empty job `failed()` handlers, exhausted retries with no DLQ. Each one is a candidate risk row with `file:line`.
 - **Degraded mode**: timeouts and fallbacks on external calls, circuit breakers, kill switches / maintenance flags.

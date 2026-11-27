@@ -1,0 +1,35 @@
+--- a/crates/diesel_models/src/query/payment_method.rs
++++ b/crates/diesel_models/src/query/payment_method.rs
+@@ -110,9 +110,7 @@
+     ) -> StorageResult<Vec<Self>> {
+         generics::generic_filter::<<Self as HasTable>::Table, _, _, _>(
+             conn,
+-            dsl::customer_id
+-                .eq(customer_id.to_owned())
+-                .and(dsl::merchant_id.eq(merchant_id.to_owned())),
++            dsl::customer_id.eq(customer_id.to_owned()),
+             limit,
+             None,
+             Some(dsl::last_used_at.desc()),
+--- a/crates/hyperswitch_domain_models/src/refunds.rs
++++ b/crates/hyperswitch_domain_models/src/refunds.rs
+@@ -54,7 +54,7 @@
+                         | diesel_models::enums::RefundStatus::TransactionFailure
+                 )
+             })
+-            .map(|(_, amount_details)| amount_details.get_net_refund_amount())
++            .map(|(_, amount_details)| amount_details.get_refund_amount())
+             .sum();
+ 
+         amount_captured - total_refunded
+--- a/crates/router/src/core/unified_authentication_service.rs
++++ b/crates/router/src/core/unified_authentication_service.rs
+@@ -1855,7 +1855,7 @@
+     should_disable_vault_tokenization: bool,
+     auth_flow: AuthFlow,
+ ) -> AuthSyncStrategy {
+-    if !authentication.authentication_status.is_terminal_status() {
++    if authentication.authentication_status.is_terminal_status() {
+         AuthSyncStrategy::ExecutePostAuth
+     } else if authentication.authentication_status.is_success()
+         && should_disable_vault_tokenization

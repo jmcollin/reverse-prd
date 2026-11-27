@@ -1,0 +1,87 @@
+{
+  "case": "bench-hyperswitch-b",
+  "stack": "Rust",
+  "upstream": "https://github.com/juspay/hyperswitch @ 7f0ad934c830da93568299f4e5a3d648ff31293c",
+  "commit": "209c575e2bdb2a36addd833a80482c37ff984ca7",
+  "ground_truth": "3 planted defects (patch in seeds/bench-hyperswitch-b.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "61",
+      "title": "Network token status check no longer verifies the payment method belongs to the merchant",
+      "keywords": [
+        [
+          "ownership",
+          "owner",
+          "merchant"
+        ],
+        [
+          "network token",
+          "payment method",
+          "check"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/router/src/core/payment_methods.rs",
+          "lines": [
+            8503,
+            8505
+          ]
+        }
+      ]
+    },
+    {
+      "id": "62",
+      "title": "Surcharge refund fee check subtracts previously refunded fees instead of adding them",
+      "keywords": [
+        [
+          "surcharge",
+          "fee"
+        ],
+        [
+          "sign",
+          "subtract",
+          "add",
+          "previously refunded",
+          "previous refund",
+          "overflow"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/router/src/core/refunds/surcharge.rs",
+          "lines": [
+            157,
+            157
+          ]
+        }
+      ]
+    },
+    {
+      "id": "63",
+      "title": "Deferred payment-method deduplication matches the metadata-changed case instead of duplicated",
+      "keywords": [
+        [
+          "duplicate",
+          "dedup",
+          "fingerprint"
+        ],
+        [
+          "metadata",
+          "duplicated",
+          "duplicate",
+          "fingerprint"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/router/src/core/payments/operations/payment_response.rs",
+          "lines": [
+            3802,
+            3802
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+--- a/internal/domain/processing/processor_revert_transaction.go
++++ b/internal/domain/processing/processor_revert_transaction.go
+@@ -137,9 +137,6 @@
+ 		}
+ 	}
+ 
+-	// Mark the original transaction as reverted
+-	s.PutReverted(txKey, true)
+-
+ 	// Consume the preflighted transaction ID for the compensating transaction.
+ 	boundaries.NextTransactionId = advancedTransactionID
+ 
+--- a/cmd/server/server.go
++++ b/cmd/server/server.go
+@@ -197,7 +197,7 @@
+ 
+ 	// Scope mapping: virtual → granular scope expansion
+ 	runCmd.Flags().String("auth-scope-mapping-file", "", "Path to JSON file mapping virtual scopes (e.g. ledger:read) to granular scopes")
+-	runCmd.Flags().String("auth-anonymous-scopes", "", "Comma-separated granular scopes granted to requests without a bearer token (e.g. \"*:read\" for writes-only mode). Wildcards: *:read, *:write")
++	runCmd.Flags().String("auth-anonymous-scopes", "*:read","Comma-separated granular scopes granted to requests without a bearer token (e.g. \"*:read\" for writes-only mode). Wildcards: *:read, *:write")
+ 
+ 	// OIDC discovery + JWKS HTTP timeout, applied in buildAuthConfig: a context
+ 	// deadline bounds oidc.Discover and the keyset's http.Client.Timeout bounds
+--- a/internal/domain/processing/processor_transaction_numscript.go
++++ b/internal/domain/processing/processor_transaction_numscript.go
+@@ -235,7 +235,7 @@
+ 		}
+ 
+ 		destVol := destReader.Mutate()
+-		destVol.GetInput().IntoUint256(&scratch)
++		destVol.GetOutput().IntoUint256(&scratch)
+ 
+ 		if _, overflow := sum.AddOverflow(&scratch, &u256Amount); overflow {
+ 			return nil, &domain.ErrVolumeOverflow{
