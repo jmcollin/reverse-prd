@@ -41,16 +41,16 @@ Cost of a triage run, measured on these six runs: 2.0 to 3.9 M subagent tokens (
 
 Three new seeded sets (`bench-*-c`, same upstream commits, defects planted by a separate agent; their defects have never been read). Ten plain agents were run separately on each, with the prompt of `README.md`; their reports are in `baselines/bench-*-c/`.
 
-| Set | One plain agent (mean of 10) | Ten plain agents together | Skill, triage (v14) |
-|---|---|---|---|
-| `bench-ledger-c` | 0.3 / 3 | 2 / 3 | 1 / 3 |
-| `bench-lnbits-c` | 1.0 / 3 | 2 / 3 | 0 / 3 |
-| `bench-hyperswitch-c` | 0.1 / 3 | 1 / 3 | 2 / 3 |
-| **Total** | **1.4 / 9** | **5 / 9** | **3 / 9** |
+| Set | One plain agent (mean of 10) | Ten plain agents together | Skill, triage (v14), three runs | Skill v14, the three runs together |
+|---|---|---|---|---|
+| `bench-ledger-c` | 0.3 / 3 | 2 / 3 | 1, 1, 0 / 3 | 1 / 3 |
+| `bench-lnbits-c` | 1.0 / 3 | 2 / 3 | 0, 1, 0 / 3 | 1 / 3 |
+| `bench-hyperswitch-c` | 0.1 / 3 | 1 / 3 | 2, 2, 1 / 3 | 2 / 3 |
+| **Total** | **1.4 / 9** | **5 / 9** | **3, 4, 1 / 9 (mean 2.7)** | **4 / 9** |
 
-The ten plain agents cost about 2.4 M tokens per set in all, as recorded by the runner, about what one triage costs (2.0 to 3.9 M). **At that cost the plain agents together found as many planted defects as the skill's triage found on the `-b` sets (3 to 5 of 9)**: the skill's gain over one plain agent comes from running many searches. What it adds on top is checked evidence, merged findings, the decision page and the owners. Counted with `score.py` on the concatenated reports. The v14 column is one run per set (2026-11-27): the three runs ended at 0 gate errors on their own (2.8 to 3.25 M subagent tokens, 62 to 76 agent-minutes, 19 to 21 agents each; one used `close_dossier.py --all`).
+The ten plain agents cost about 2.4 M tokens per set in all, as recorded by the runner, about what one triage costs (2.0 to 3.9 M). **At that cost the plain agents together found as many planted defects as the skill's triage found on the `-b` sets (3 to 5 of 9)**: the skill's gain over one plain agent comes from running many searches. What it adds on top is checked evidence, merged findings, the decision page and the owners. Counted with `score.py` on the concatenated reports. The v14 columns are three runs per set (2026-11-27/28): all nine ended at 0 gate errors on their own (2.3 to 3.3 M subagent tokens, 61 to 76 agent-minutes, 16 to 24 agents each; two used `close_dossier.py --all`). The skill beats one plain agent (2.7 against 1.4 of 9 per run) and beat the ten plain agents on the largest code base (hyperswitch, 2 of 3 in two runs out of three), but over the three sets ten plain agents at about 2.4 M per set found more (5 of 9) than three skill runs at about 9 M per set (4 of 9).
 
-**Precision, blind** (same wave): every risk row of each v14 README and the distinct risks of the ten plain reports (merged by mechanism and place, then a random 40 when more) were rewritten in one neutral form, shuffled together, and judged against the code by two agents that did not know the source (`real` / `not-real` / `unsure`); only the counts were read.
+**Precision, blind** (first wave): every risk row of each v14 README and the distinct risks of the ten plain reports (merged by mechanism and place, then a random 40 when more) were rewritten in one neutral form, shuffled together, and judged against the code by two agents that did not know the source (`real` / `not-real` / `unsure`); only the counts were read.
 
 | Set | Skill: real / judged | Ten plain agents: real / judged | Distinct plain risks |
 |---|---|---|---|
