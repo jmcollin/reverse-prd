@@ -43,12 +43,23 @@ Three new seeded sets (`bench-*-c`, same upstream commits, defects planted by a 
 
 | Set | One plain agent (mean of 10) | Ten plain agents together | Skill, triage (v14) |
 |---|---|---|---|
-| `bench-ledger-c` | 0.3 / 3 | 2 / 3 | not run yet |
-| `bench-lnbits-c` | 1.0 / 3 | 2 / 3 | not run yet |
-| `bench-hyperswitch-c` | 0.1 / 3 | 1 / 3 | not run yet |
-| **Total** | **1.4 / 9** | **5 / 9** | |
+| `bench-ledger-c` | 0.3 / 3 | 2 / 3 | 1 / 3 |
+| `bench-lnbits-c` | 1.0 / 3 | 2 / 3 | 0 / 3 |
+| `bench-hyperswitch-c` | 0.1 / 3 | 1 / 3 | 2 / 3 |
+| **Total** | **1.4 / 9** | **5 / 9** | **3 / 9** |
 
-The ten plain agents cost about 2.4 M tokens per set in all, as recorded by the runner, about what one triage costs (2.0 to 3.9 M). **At that cost the plain agents together found as many planted defects as the skill's triage found on the `-b` sets (3 to 5 of 9)**: the skill's gain over one plain agent comes from running many searches. What it adds on top is checked evidence, merged findings, the decision page and the owners. Precision (how many reported risks are real) is measured for neither. Counted with `score.py` on the concatenated reports.
+The ten plain agents cost about 2.4 M tokens per set in all, as recorded by the runner, about what one triage costs (2.0 to 3.9 M). **At that cost the plain agents together found as many planted defects as the skill's triage found on the `-b` sets (3 to 5 of 9)**: the skill's gain over one plain agent comes from running many searches. What it adds on top is checked evidence, merged findings, the decision page and the owners. Counted with `score.py` on the concatenated reports. The v14 column is one run per set (2026-11-27): the three runs ended at 0 gate errors on their own (2.8 to 3.25 M subagent tokens, 62 to 76 agent-minutes, 19 to 21 agents each; one used `close_dossier.py --all`).
+
+**Precision, blind** (same wave): every risk row of each v14 README and the distinct risks of the ten plain reports (merged by mechanism and place, then a random 40 when more) were rewritten in one neutral form, shuffled together, and judged against the code by two agents that did not know the source (`real` / `not-real` / `unsure`); only the counts were read.
+
+| Set | Skill: real / judged | Ten plain agents: real / judged | Distinct plain risks |
+|---|---|---|---|
+| `bench-ledger-c` | 5 / 16 (31 %) | 14 / 38 (37 %) | 49 |
+| `bench-lnbits-c` | 9 / 11 (82 %) | 29 / 37 (78 %) | 73 |
+| `bench-hyperswitch-c` | 5 / 9 (56 %) | 11 / 36 (31 %) | 55 |
+| **Total** | **19 / 36 (53 %)** | **54 / 111 (49 %)** | 177 |
+
+`unsure` verdicts are left out (7 skill, 9 plain). The judges differ in severity from set to set (lnbits was judged leniently for both sources), so compare columns within a row. A second judge on the ledger items agreed on 51 of 59 verdicts and gave 41 % against 32 %: a difference of a few verdicts moves these figures by ten points. **Reading**: at a comparable cost the ten plain agents report about four times more distinct risks than the skill, with the same share of real ones (about half), and find more planted defects (5 against 3 of 9). In this wave the skill's orchestration bought no detection and no precision; what it still brings is a deduplicated, cited and verified deliverable with a decision page.
 
 ### Development sets (used for tuning)
 
