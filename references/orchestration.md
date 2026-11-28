@@ -8,7 +8,7 @@ Scripts live in `${CLAUDE_SKILL_DIR}/scripts/` and need Python 3.8+ and git. `<d
 
 | Mode | Steps | Use it for | Cost seen in evals |
 |---|---|---|---|
-| `triage` | 1, 2, shared pass, 2b (three open hunts, two logic readings, two sweeps, two discovery readers), 6 (a check of every citation, a second check of every citation changed after it, the closing step, README; verification level `code only` unless a reproduction was made) | A first look at how the product works (rules, flows, operations) and what can cost money | version 16 not measured as a whole; its search passes are version 14's: 2.3 to 3.3 M subagent tokens over 16 to 24 agents in nine runs; the two discovery readers add an estimated 0.5 M (about 60 calls each, not measured) |
+| `triage` | 1, 2, shared pass, 2b (three open hunts, two logic readings, two sweeps, two discovery readers), 6 (a check of every citation, a second check of every citation changed after it, the closing step, README; verification level `code only` unless a reproduction was made) | A first look at how the product works (rules, flows, operations) and what can cost money | version 16 not measured as a whole; its search passes are version 14's: 2.3 to 3.3 M subagent tokens over 16 to 24 agents in nine runs; one version-16 control run: 3.98 M over 24 agents, about 1 M of it for the two discovery readers |
 | `full` (default) | all steps | A decision that costs money: refund policy, payout redesign, compliance | 6.9 M (version 13, payment platform: 169 agent-minutes, 39 agents) and 7.1 M (version 12, legacy back end) subagent tokens, two delivered private runs |
 | `diff` | 1 (diff report), then only the domains and searches the diff names | Re-audit after code changes | proportional to what changed |
 

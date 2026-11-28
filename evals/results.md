@@ -86,6 +86,8 @@ All three delivered at 0 gate errors on their own; the merge lost nothing (dossi
 
 Version 16 keeps the search passes measured on nine version-14 runs (three hunts, two logic readers, two sweeps: 2.7 of 9 on average, better than ten plain agents on the largest code base) and adds two discovery readers in parallel (`templates/explain-product-brief.md`, `templates/explain-system-brief.md`), new in this version: one for the product (actors, journeys, business rules each with the line that enforces it, notifications, glossary), one for the system and its operations (components, flows, states, jobs, configuration, failures, runbook). README section 3 is the business-rules-to-code table version 15 introduced, copied from the product reader's table. Its detection is expected to be version 14's; one control run checks that it delivers on its own and that the rule table is filled.
 
+Control run, `bench-ledger-c`, triage (2026-11-28): delivered at 0 gate errors on its own (35 warnings: technical words in product text, absolute claims); 0 of 3 planted defects (version 14 on this set: 1, 1, 0); README section 1 holds 25 glossary terms, section 2 17 actors, section 3 **24 business rules with 33 code citations**, section 8 a 16-row runbook; 3.98 M subagent tokens, about 80 agent-minutes, 24 agents (version 14: 2.3 to 3.3 M; the discovery readers add about 1 M, not 0.5 M as estimated).
+
 ### Development sets (used for tuning)
 
 | Set | Plain agent | v10 triage | v10 full | v11 triage | v12 search passes only |
