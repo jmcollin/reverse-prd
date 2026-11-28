@@ -17,10 +17,10 @@ One page. {{When the verification level is "code only": "No risk below has been 
 ### How far to trust this
 Short lines in plain words (no "verifier table", "delta sheet", "round"): Evidence, Not read and Cost are about **this** dossier and come from its own files (the check script requires the counts and a cost figure); What this tool misses is about the tool and is copied exactly as written below (the check script compares it with this template).
 - **Evidence**: verification level; `<n>` citations checked by a second reader; `<k>` were wrong at first and were fixed, narrowed, turned into open questions or removed; `<j>` were kept after a second look at the lines (rejected); every citation on this page and its sources passed that check, and a claim without a citation is written as a question. When a check listed only its failures, say how many passes were not recorded one by one. Open questions: how many, and how many an engineer could answer from the code — the decision rows that depend on those are provisional: name them. Impacts: how many are a number and how many wait on a data request.
-- **Not read**: the five highest-risk entry points or areas the readers or domains did not reach, one per line, then `<m> more: see "Not read (full list)" at the end`. A risk there is not in the list.
+- **Not read**: the five highest-risk entry points or areas the sweeps or domains did not reach, one per line, then `<m> more: see "Not read (full list)" at the end`. A risk there is not in the list.
 - **Known from earlier dossiers** (only when `docs/reverse-prd/` holds an earlier dossier of this system): each risk an earlier dossier found in an area this run did not read, one line each, in that dossier's own words, with its name and date and `not checked in this run`. A money or data risk listed here also gets a row in Product decisions (`# earlier: <dossier> <ID>`), with its default and owner.
-- **What this tool misses**: "Measured on public code with planted defects (evals/results.md), on sets never used to tune it: one engineer-like agent working alone found 1.4 of 9 on average, and ten of them working separately found 5 of 9 between them; the previous version of this tool, with its own search passes, found 2.7 of 9 on average at about the same cost. This version searches with ten such agents, then merges, checks and verifies what they report; its own detection is not measured yet. A blind second reader judged about half of the listed risks real, for the previous version and for the plain agents alike. On two of the author's own systems earlier versions found 8 of 10 and 1 of 2 known problems. Expect about half of what matters to be missed, more on very large code bases. Not measured: a comparison with an engineer reading the code. Treat the list as a first pass, not as complete." Then `**On this system**: detection was not measured on this system` — or, when the system has a list of known problems, how many were found and the missed ones in business words.
-- **Cost of this dossier**: mode, subagent tokens, agent time and number of agents of this run (the orchestrator adds up what each agent reports); when they were not recorded, the mode's measured range — triage: `2.0 to 4.1 M subagent tokens, 13 to 29 agents (seventeen runs of versions 12 to 14; version 15 not measured; this run's cost was not recorded)`; full: `about 7 M subagent tokens, about 3 agent-hours, about 40 agents (two runs; this run's cost was not recorded)`.
+- **What this tool misses**: "Measured on public code with planted defects (evals/results.md), on sets never used to tune it: one engineer-like agent working alone found 1.4 of 9 on average, and ten of them working separately found 5 of 9 between them; this tool's search passes found 2.7 of 9 on average at about the same cost (better than the ten agents on the largest code base, worse on the two others), and ten plain agents put inside the tool found only 1 of 9. A blind second reader judged about half of the listed risks real, for the tool and for the plain agents alike. On two of the author's own systems earlier versions found 8 of 10 and 1 of 2 known problems. Expect about half of what matters to be missed, more on very large code bases. Not measured: a comparison with an engineer reading the code. Treat the list as a first pass, not as complete." Then `**On this system**: detection was not measured on this system` — or, when the system has a list of known problems, how many were found and the missed ones in business words.
+- **Cost of this dossier**: mode, subagent tokens, agent time and number of agents of this run (the orchestrator adds up what each agent reports); when they were not recorded, the mode's measured range — triage: `2.0 to 4.1 M subagent tokens, 13 to 29 agents (seventeen runs of versions 12 to 14; this run's cost was not recorded)`; full: `about 7 M subagent tokens (two runs; one took 169 agent-minutes over 39 agents; this run's cost was not recorded)`.
 
 ### Product decisions
 What a product owner decides: accept, fix now or fix later, for **every risk ranked 1–10 and every risk that happens today** in section 0 (the check script refuses a top risk without a row). Lower risks: one line each under the table, with default and owner. Business words only. When most impacts are `unknown`, say so above the table: "Rows are ranked by what one occurrence costs and who it hits, not by total money: the counts stay unknown until the data requests run." 
@@ -77,7 +77,7 @@ Rows sorted by **Rank** (1 = act first): money or data at stake first, then like
 **Out of scope**:
 
 ## 1. Glossary
-Merged from the domain files (triage: from the readers' reports); one row per business term. The "Name in code / data" column is the only place where code names appear in Part I.
+Merged from the domain files (triage: from `explain-product.md`); one row per business term. The "Name in code / data" column is the only place where code names appear in Part I.
 
 | Business term | Exposed as | Name in code / data | Definition (one sentence) | Domain |
 |---|---|---|---|---|
@@ -85,20 +85,20 @@ Merged from the domain files (triage: from the readers' reports); one row per bu
 **Exposed as**: screen label (`UI`), API / webhook value (`API only`), `label / API value` (`both`), or `n/a` (internal term, or scope `none`). The column is always kept.
 
 ## 2. Actors, journeys & notifications
-Merged from the domains' "Actors & permissions" tables (triage: from the readers' rules and main flows). Permissions are what the system really enforces, never what documentation declares.
+Merged from the domains' "Actors & permissions" tables (triage: from `explain-product.md`, Actors and Journeys). Permissions are what the system really enforces, never what documentation declares.
 
 | Actor (user, admin, external system, worker) | Business objective | What they can really do |
 |---|---|---|
 
 **Journeys**: one line per end-to-end journey, chaining the domain flows it crosses (links only, no new analysis), with the business delays proven along the way.
 
-**Notifications catalog** — merged from the domain files (triage: from the readers' main flows).
+**Notifications catalog** — merged from the domain files (triage: from `explain-product.md`, Notifications).
 
 | Notification | Channel (email, webhook, UI) | Trigger | Recipient role | Domain |
 |---|---|---|---|---|
 
 ## 3. Business rules
-The map from the product to the code: one row per rule the system enforces, merged from all domain files (triage: from the readers' `## Business rules`, the rules several readers state first, merged when they state the same rule), sorted by domain then risk. Business terms in every column but **Code**, which holds the line that enforces the rule (`path:L1-L2` in backticks, read once): it is verified like every citation of this page. The check script requires the section and at least one rule with its code; aim for every rule a product owner would ask about.
+The map from the product to the code: one row per rule the system enforces, merged from all domain files (triage: from `explain-product.md`, with the rules the sweeps state, merged when they state the same rule), sorted by domain then risk. Business terms in every column but **Code**, which holds the line that enforces the rule (`path:L1-L2` in backticks, read once): it is verified like every citation of this page. The check script requires the section and at least one rule with its code; aim for every rule a product owner would ask about.
 
 | ID | Domain | Business formulation | Exact rule in business terms (thresholds, delays, amounts) | Code | Confidence & risk |
 |---|---|---|---|---|---|
@@ -174,4 +174,4 @@ Read-only counts or sums that would turn an `unknown` impact into a number. The 
 _Only if requested in Phase 0._ One line per Design Doc: domain, decision needed, link to `design/<nn>-<slug>.md`.
 
 ## Not read (full list)
-Every entry point and area the readers or domains did not reach ("Swept but not read", domains `PARTIAL` and why), one per line, in business words, highest risk first.
+Every entry point and area the sweeps or domains did not reach ("Swept but not read", domains `PARTIAL` and why), one per line, in business words, highest risk first.

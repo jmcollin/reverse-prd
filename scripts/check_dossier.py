@@ -48,7 +48,8 @@ CONTRACT_FIELDS = ["status", "budget used", "key code evidence", "integration", 
                    "blocking questions", "top risks", "continuation"]
 README_SECTIONS = ["Decisions to take", "Part I", "0.", "1.", "2.", "3.", "Part II", "4.", "5.",
                    "6.", "Part III", "7.", "8.", "9.", "Data requests"]
-TRIAGE_SECTIONS = ["Decisions to take", "Part I", "0.", "1.", "2.", "3.", "Part II", "4.", "5.", "Data requests"]
+TRIAGE_SECTIONS = ["Decisions to take", "Part I", "0.", "1.", "2.", "3.", "Part II", "4.", "5.", "Part III", "7.", "8.",
+                   "Data requests"]
 VERIFIER_OUTCOMES = ("fixed", "downgraded", "rejected")
 # what proves a table row: a code or search citation, observed or reproduced evidence, or an explicit gray area
 ID_REF = re.compile(r"\b(?:R\d{2}\.\d+|S\d+|K\d+|Q\d{2}\.\d+|I[1-5])\b")
@@ -772,11 +773,13 @@ def template_misses_quote() -> str:
     return re.sub(r"\s+", " ", m.group(1)).strip() if m else ""
 
 
-# ten independent readers, each over the whole system (v15): the set measured against ten plain agents
-READERS = "ABCDEFGHIJ"
-READER_FILES = [(f"reader-{x}.md", f"H{x}") for x in READERS]
-# earlier and optional candidate files, checked when present: v12-v14 hunts, line-by-line logic readings
-OPTIONAL_CANDIDATE_FILES = [("hunt-A.md", "HA"), ("hunt-B.md", "HB"), ("hunt-C.md", "HC"), ("logic-A.md", "LA"), ("logic-B.md", "LB")]
+# the search passes of triage and full: three open hunts and two line-by-line logic readings (measured in v12-v14)
+CANDIDATE_FILES = [("hunt-A.md", "HA"), ("hunt-B.md", "HB"), ("hunt-C.md", "HC"), ("logic-A.md", "LA"), ("logic-B.md", "LB")]
+# the two discovery readers: the product side and the tech / operations side, sources of README Parts I-III,
+# with the sections their briefs ask for (a skipped or misdirected run leaves them out)
+EXPLAIN_FILES = ("explain-product.md", "explain-system.md")
+EXPLAIN_SECTIONS = {"explain-product.md": ("Actors", "Journeys", "Business rules", "Glossary"),
+                    "explain-system.md": ("Components and stores", "Main flows", "Jobs and schedules", "Runbook")}
 CAND_ID = r"(?:H[A-Z]?\d+|L[A-Z]\d+)"
 
 
@@ -823,31 +826,36 @@ def taken_up(sweep_text: str) -> set:
     sec = re.search(r"\*\*Refuted hunt candidates\*\*(.*?)(?=\n\*\*[A-Z]|\n#|\Z)", sweep_text, re.S)
     if sec:
         for line in sec.group(1).splitlines():
-            m = re.match(rf"\s*-\s*({CAND_ID})\b", line)
+            m = re.match(rf"\s*-\s*\**({CAND_ID})\b", line)
             if m and (EVIDENCE_MARK.search(line) or BACKTICK_CITE_RE.search(line)):
                 done.add(m.group(1))
     return done
 
 
 def check_hunt(dossier, rep: Report, mode: str = "full"):
-    """The ten readers' files exist, and every candidate they list (and any hunt or logic reading present) is
-    disposed of in sweep.md: merged as a K row ('from HA2'), noted on the K row it duplicates ('also HB1'), or
-    refuted with the lines that refute it. An ID merely mentioned in prose does not count."""
+    """The search passes and the discovery readers exist (the readers with their sections), and every candidate the
+    passes list is disposed of in sweep.md: merged as a K row ('from HA2'), noted on the K row it duplicates
+    ('also LB1'), or refuted with the lines that refute it. An ID merely mentioned in prose does not count."""
     sweep = dossier.root / "sweep.md"
     if mode in ("triage", "full"):
-        for name, _ in READER_FILES:
+        for name in [n for n, _ in CANDIDATE_FILES] + list(EXPLAIN_FILES):
             if not (dossier.root / name).is_file():
-                rep.err(dossier.root / name, None, "hunt", f"{name} is missing: the {mode} mode runs ten readers over the "
-                                                           "whole system (references/orchestration.md, Step 2b)")
-    for (rname, rprefix), hname in zip(READER_FILES, ("hunt-A.md", "hunt-B.md", "hunt-C.md")):
-        if (dossier.root / rname).is_file() and (dossier.root / hname).is_file():
-            rep.err(dossier.root / hname, None, "hunt", f"{hname} and {rname} both number their candidates {rprefix}<n>: "
-                                                        "an earlier run's files are in this dossier; move the old dossier aside "
-                                                        "(start over) before running the readers")
+                rep.err(dossier.root / name, None, "hunt", f"{name} is missing: the {mode} mode runs three open hunts, two "
+                                                           "logic readings and two discovery readers (references/orchestration.md, "
+                                                           "Step 2b)")
+    for name, wanted in EXPLAIN_SECTIONS.items():
+        path = dossier.root / name
+        if path.is_file():
+            secs = sections(read_text(path))
+            for title in wanted:
+                sec = find_section(secs, title, 2)
+                if not sec or not section_has_body(sec):
+                    rep.err(path, None, "discovery", f"'## {title}' is missing or empty: the README's product and operations "
+                                                     "parts are written from it (templates/explain-*-brief.md)")
     if not sweep.is_file():
         return
     done = taken_up(read_text(sweep))
-    files = [(dossier.root / name, prefix) for name, prefix in READER_FILES + OPTIONAL_CANDIDATE_FILES]
+    files = [(dossier.root / name, prefix) for name, prefix in CANDIDATE_FILES]
     legacy = dossier.root / "hunt.md"
     if legacy.is_file():
         files.append((legacy, "H"))
@@ -1329,19 +1337,18 @@ def check_rules_map(f: Path, secs: list, rep: Report):
     sec3 = find_section(secs, "3.", 2)
     if not sec3:
         return  # a missing required section is reported by the structure check
-    tbs = [tb for tb in tables(sec3.lines, sec3.start + 1) if tb.col("code") is not None]
-    if not tbs:
-        rep.err(f, sec3.start + 1, "rules", "section 3 needs the business-rules table with its Code column (templates/dossier.md): "
-                                            "each rule with the line that enforces it")
-        return
     linked = 0
-    for tb in tbs:
+    for tb in tables(sec3.lines, sec3.start + 1):
+        rows = [(ln, cells) for ln, cells in tb.rows if not is_placeholder_row(cells)]
         co = tb.col("code")
-        for ln, cells in tb.rows:
-            if is_placeholder_row(cells):
-                continue
+        if co is None:
+            if rows:
+                rep.err(f, tb.start + 1, "rules", "a business-rules table without its Code column (templates/dossier.md): "
+                                                  "each rule with the line that enforces it")
+            continue
+        for ln, cells in rows:
             cell = cells[co] if co < len(cells) else ""
-            if BACKTICK_CITE_RE.search(cell) or "[Code:" in cell:
+            if BACKTICK_CITE_RE.search(cell) or re.search(r"\[Code:\s*[^\]\s]+:\d", cell):
                 linked += 1
             else:
                 rep.warn(f, ln + 1, "rules", "rule without its code: cite the line that enforces it, or say why in Confidence & risk")
@@ -1412,7 +1419,7 @@ def main() -> int:
         cite_files.append(sweep)
         check_sweep(sweep, rep)
     if (sweep.is_file() or dossier.readme.is_file()) and not wanted:
-        check_hunt(dossier, rep, mode)  # at delivery the readers must exist even when the merge never ran
+        check_hunt(dossier, rep, mode)  # at delivery the passes and discovery files must exist even without sweep.md
     if dossier.readme.is_file() and not wanted:
         cite_files.append(dossier.readme)  # the reader reads it: its citations are verified like the others
     prio_of = {d["file"]: d["priority"] for d in domains}
@@ -1431,8 +1438,8 @@ def main() -> int:
 
     every_md = sorted(p for p in dossier.root.rglob("*.md") if ".checks" not in p.parts)
     # rendered briefs are instructions with example citations, not claims: scanned for secrets only
-    # the readers' reports are working notes too: the merge re-cites what it keeps in sweep.md, which is checked
-    all_md = [p for p in every_md if ".briefs" not in p.parts and not re.fullmatch(r"reader-[A-Z]\.md", p.name)]
+    # the discovery reports are working notes: what the README keeps is re-cited there and checked
+    all_md = [p for p in every_md if ".briefs" not in p.parts and p.name not in EXPLAIN_FILES]
     extra = []
     if args.patterns:
         for i, l in enumerate(Path(args.patterns).read_text(encoding="utf-8").splitlines()):

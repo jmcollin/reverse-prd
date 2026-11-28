@@ -82,6 +82,10 @@ Version 15 replaces the hunts, logic readers and two sweeps by ten readers over 
 
 All three delivered at 0 gate errors on their own; the merge lost nothing (dossier = readers). But the ten readers found far less than the ten plain agents (1 against 5 of 9), one by one (6 hits in 30 reader reports against 14 in 30 plain reports) and above all in diversity (the lnbits readers all found the same defect). The likely cause is the brief, not the number: the orchestrator gave every reader the same Phase 0 description and a risk focus extended with domain hints, so the ten looked at the same places; the plain agents had a short generic line. Not tested yet. The product-discovery criterion was met (21 to 29 business rules, each linked to its code); the recall and cost criteria were not.
 
+### Version 16: version 14's search plus two discovery readers
+
+Version 16 keeps the search passes measured on nine version-14 runs (three hunts, two logic readers, two sweeps: 2.7 of 9 on average, better than ten plain agents on the largest code base) and adds two discovery readers in parallel (`templates/explain-product-brief.md`, `templates/explain-system-brief.md`), new in this version: one for the product (actors, journeys, business rules each with the line that enforces it, notifications, glossary), one for the system and its operations (components, flows, states, jobs, configuration, failures, runbook). README section 3 is the business-rules-to-code table version 15 introduced, copied from the product reader's table. Its detection is expected to be version 14's; one control run checks that it delivers on its own and that the rule table is filled.
+
 ### Development sets (used for tuning)
 
 | Set | Plain agent | v10 triage | v10 full | v11 triage | v12 search passes only |
@@ -144,6 +148,6 @@ No impact in any dossier is a number: a code-only audit cannot count occurrences
 
 ## Test logs
 
-Last run, 2026-11-28, on the working tree of version 15:
+Last run, 2026-11-28, on the working tree of version 16:
 - Python 3.15.2 (Windows): `python -m unittest discover -s scripts/tests` → `Ran 174 tests … OK`; `python -m unittest discover -s evals/tests` → `Ran 13 tests … OK`.
 - Python 3.8 (`python:3.8-slim`, Docker): the same two commands → `Ran 174 tests … OK` and `Ran 13 tests … OK`.
