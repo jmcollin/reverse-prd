@@ -146,7 +146,9 @@ Payout: money sent to a seller.
 ## 2. Actors, journeys & notifications
 Worker pays out.
 ## 3. Business rules
-R01.1: a payout needs a positive amount.
+| ID | Domain | Business formulation | Exact rule in business terms (thresholds, delays, amounts) | Code | Confidence & risk |
+|---|---|---|---|---|---|
+| R01.1 | 01 | A payout needs a positive amount | the amount is above zero | `src/PayoutService.php:22-24` | Inferred from code |
 # Part II — Engineering
 ## 4. Boundaries
 ```mermaid
@@ -235,6 +237,8 @@ class DossierFixture(unittest.TestCase):
             "|---|---|---|---|---|---|---|---|---|\n"
             "| 01 | payouts | Payouts | P0 | money | `src/PayoutService.php` | payouts | 1 | M |\n",
             encoding="utf-8")
+        for x in "ABCDEFGHIJ":  # the ten readers of Step 2b ran and found nothing to merge
+            (self.dossier / f"reader-{x}.md").write_text(f"# Reader {x}\n\n## Risks\nNo candidate.\n", encoding="utf-8")
         self.write(status="COVERED (code only)")
 
     def tearDown(self):
@@ -1163,13 +1167,25 @@ class RenderBriefTests(unittest.TestCase):
 
     def test_skill_briefs_render_completely(self):
         """Every placeholder of the shipped briefs can be filled; none is a typo."""
-        for name in ("subagent-brief.md", "verifier-brief.md", "consolidator-brief.md", "shared-brief.md", "sweep-brief.md"):
+        for name in ("subagent-brief.md", "verifier-brief.md", "consolidator-brief.md", "shared-brief.md", "reader-brief.md",
+                     "merge-brief.md", "logic-brief.md"):
             text = (SCRIPTS.parent / "templates" / name).read_text(encoding="utf-8")
             holders = set(re.findall(r"\{\{([^{}]+)\}\}", text))
             sets = []
             for h in holders:
                 if not h.startswith("if "):
                     sets += ["--set", f"{h}=X"]
+            r, out = self.render(text, *sets)
+            self.assertEqual(r.returncode, 0, f"{name}: {r.stderr}")
+
+    def test_reader_and_merge_briefs_render_with_the_keys_orchestration_documents(self):
+        """A placeholder renamed in a brief, or a key renamed in orchestration.md, fails here."""
+        orch = (SCRIPTS.parent / "references" / "orchestration.md").read_text(encoding="utf-8")
+        for name, label in (("reader-brief.md", "Reader brief keys"), ("merge-brief.md", "Merge brief keys")):
+            keys = re.findall(r"`([^`]+)`", re.search(rf"{label}: (.*)", orch).group(1))
+            self.assertTrue(keys, label)
+            text = (SCRIPTS.parent / "templates" / name).read_text(encoding="utf-8")
+            sets = [a for k in keys for a in ("--set", f"{k}=X")]
             r, out = self.render(text, *sets)
             self.assertEqual(r.returncode, 0, f"{name}: {r.stderr}")
 
@@ -1389,12 +1405,12 @@ class DeploymentViewTests(DossierFixture):
 
 
 class CandidateTakeUpTests(DossierFixture):
-    """Every hunt and logic candidate is disposed of in a sweep row or a refuted line that cites its lines."""
+    """Every reader candidate (and any logic reading present) is disposed of in a sweep row or a refuted line that cites its lines."""
     SWEEP_HEAD = ("# Risk sweep\n\n| ID | Candidate risk (business words) | Mechanism (one line) | Evidence | Confidence | "
                   "Severity guess | Owning domain |\n|---|---|---|---|---|---|---|\n")
 
     def files(self, sweep_rows="", refuted="", hunt_header="| ID | Candidate risk | Mechanism | Evidence |"):
-        for name, prefix in (("hunt-A", "HA"), ("hunt-B", "HB"), ("hunt-C", "HC"), ("logic-A", "LA"), ("logic-B", "LB")):
+        for name, prefix in [(f"reader-{x}", f"H{x}") for x in "ABCDEFGHIJ"] + [("logic-A", "LA")]:
             (self.dossier / f"{name}.md").write_text(
                 f"# {name}\n\n{hunt_header}\n|---|---|---|---|\n| {prefix}1 | Paid twice | retry | `src/PayoutService.php:25` |\n",
                 encoding="utf-8")
@@ -1405,24 +1421,69 @@ class CandidateTakeUpTests(DossierFixture):
         return [e["msg"] for e in self.errors(self.check(), "hunt")]
 
     def test_all_disposed_of_gives_no_error(self):
-        self.files("| K1 | Paid twice | retry, from HA1, also HB1, HC1 and LA1 | `src/PayoutService.php:25` | "
-                   "[Inferred from code (untested)] | high | 01 |\n",
-                   "- LB1 — the amount is checked first `src/PayoutService.php:22-24`\n")
+        self.files("| K1 | Paid twice | retry, from HA1, also HB1, HC1, HD1, HE1, HF1, HG1, HH1, HI1 and HJ1 | "
+                   "`src/PayoutService.php:25` | [Inferred from code (untested)] | high | 01 |\n",
+                   "- LA1 — the amount is checked first `src/PayoutService.php:22-24`\n")
         self.assertEqual(self.hunt_errors(), [])
 
-    def test_a_missing_hunt_file_is_an_error_in_full_and_triage(self):
+    def test_a_missing_reader_file_is_an_error_in_full_and_triage(self):
         self.files()
-        (self.dossier / "hunt-B.md").unlink()
-        self.assertTrue(any("hunt-B.md is missing" in m for m in self.hunt_errors()))
+        (self.dossier / "reader-B.md").unlink()
+        self.assertTrue(any("reader-B.md is missing" in m for m in self.hunt_errors()))
+
+    def test_the_optional_logic_reading_may_be_absent(self):
+        self.files()
+        (self.dossier / "logic-A.md").unlink()
+        self.assertFalse(any("logic-A.md" in m for m in self.hunt_errors()))
 
     def test_an_id_mentioned_in_prose_is_not_disposed_of(self):
         self.files("| K1 | Paid twice | retry | `src/PayoutService.php:25` | [Inferred from code (untested)] | high | 01 |\n",
-                   "Seen: HA1 HB1 HC1 LA1 LB1.\n")
-        self.assertEqual(len([m for m in self.hunt_errors() if "not disposed of" in m]), 5)
+                   "Seen: HA1 HB1 HC1 LA1.\n")
+        self.assertEqual(len([m for m in self.hunt_errors() if "not disposed of" in m]), 11)
 
     def test_a_refutation_without_lines_does_not_count(self):
         self.files(refuted="- HA1 — not a problem\n")
         self.assertTrue(any(m.startswith("HA1 ") for m in self.hunt_errors()))
+
+    def test_readers_are_required_in_triage_and_full_not_in_diff(self):
+        self.files()
+        (self.dossier / "reader-J.md").unlink()
+        for mode, required in (("triage", True), ("full", True), ("diff", False)):
+            with self.subTest(mode=mode):
+                p0 = self.dossier / "phase0.md"
+                text = re.sub(r"^Mode: \w+\n\n", "", p0.read_text(encoding="utf-8"))
+                p0.write_text(f"Mode: {mode}\n\n" + text, encoding="utf-8")
+                self.assertEqual(any("reader-J.md is missing" in m for m in self.hunt_errors()), required)
+
+    def test_missing_readers_are_reported_even_without_sweep(self):
+        self.files()
+        (self.dossier / "sweep.md").unlink()
+        (self.dossier / "reader-C.md").unlink()
+        self.assertTrue(any("reader-C.md is missing" in m for m in self.hunt_errors()))
+
+    def test_a_blank_or_repeated_candidate_id_is_an_error(self):
+        self.files()
+        (self.dossier / "reader-C.md").write_text(
+            "# reader-C\n\n| ID | Candidate risk | Mechanism | Evidence |\n|---|---|---|---|\n"
+            "|  | Lost refund | swallow | `src/PayoutService.php:22-24` |\n"
+            "| HC12 | Paid twice | retry | `src/PayoutService.php:25` |\n| HC12 | Paid again | retry | `src/PayoutService.php:25` |\n",
+            encoding="utf-8")
+        msgs = self.hunt_errors()
+        self.assertTrue(any("candidate ID '' must be HC<n>" in m for m in msgs), msgs)
+        self.assertTrue(any("HC12 used twice" in m for m in msgs), msgs)
+        self.assertTrue(any(m.startswith("HC12 is not disposed of") for m in msgs), msgs)  # two-digit IDs are read
+
+    def test_an_earlier_runs_hunt_next_to_a_reader_is_an_error(self):
+        self.files()
+        (self.dossier / "hunt-A.md").write_text("# hunt\n\nNo candidate.\n", encoding="utf-8")
+        self.assertTrue(any("both number their candidates HA<n>" in m for m in self.hunt_errors()))
+
+    def test_reader_notes_are_not_checked_as_citations(self):
+        self.files()
+        (self.dossier / "reader-A.md").write_text(
+            "# reader-A\n\n## Business rules\n- A payout needs a positive amount `src/PayoutService.php:L22-L24`\n\n## Risks\nNo candidate.\n",
+            encoding="utf-8")
+        self.assertFalse([e for e in self.errors(self.check(), "citation") if "reader-A" in e.get("file", "")])
 
     def test_a_renamed_id_column_is_an_error_not_a_silent_pass(self):
         self.files(hunt_header="| Ref | Candidate risk | Mechanism | Evidence |")
@@ -1462,6 +1523,18 @@ class PageOneTests(DossierFixture):
     def test_the_page_opens_with_the_top_three(self):
         self.edit_readme("**Top three**", "**Main points**")
         self.assertTrue(any("Top three" in e["msg"] for e in self.errors(self.check(), "decisions")))
+
+    def test_section_3_maps_rules_to_their_code(self):
+        rules = lambda: self.errors(self.check(), "rules")
+        self.assertEqual(rules(), [])
+        self.edit_readme("| `src/PayoutService.php:22-24` | Inferred from code |", "| none | Inferred from code |")
+        self.assertTrue(any("links no business rule" in e["msg"] for e in rules()))
+        self.edit_readme("| Exact rule in business terms (thresholds, delays, amounts) | Code |",
+                         "| Exact rule in business terms (thresholds, delays, amounts) | Where |")
+        self.assertTrue(any("Code column" in e["msg"] for e in rules()))
+
+    def test_a_code_citation_in_the_rules_table_is_not_code_in_product_text(self):
+        self.assertFalse([e for e in self.errors(self.check(), "business-text") if "PayoutService" in e["msg"]])
 
     def test_every_option_has_a_size_class_and_a_lone_s_is_not_one(self):
         self.write(decision_rows="| R01.1 | Seller paid twice | accept · fix later, sized by the seller's team | stays | unknown (D1) | PM |")

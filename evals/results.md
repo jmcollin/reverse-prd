@@ -59,7 +59,17 @@ The ten plain agents cost about 2.4 M tokens per set in all, as recorded by the 
 | `bench-hyperswitch-c` | 5 / 9 (56 %) | 11 / 36 (31 %) | 55 |
 | **Total** | **19 / 36 (53 %)** | **54 / 111 (49 %)** | 177 |
 
+The three v14 READMEs held 43 risk rows (19, 13 and 11), against 177 distinct risks for the ten plain agents.
+
 `unsure` verdicts are left out (7 skill, 9 plain). The judges differ in severity from set to set (lnbits was judged leniently for both sources), so compare columns within a row. A second judge on the ledger items agreed on 51 of 59 verdicts and gave 41 % against 32 %: a difference of a few verdicts moves these figures by ten points. **Reading**: at a comparable cost the ten plain agents report about four times more distinct risks than the skill, with the same share of real ones (about half), and find more planted defects (5 against 3 of 9). In this wave the skill's orchestration bought no detection and no precision; what it still brings is a deduplicated, cited and verified deliverable with a decision page.
+
+### Version 15: acceptance bar, written before its runs
+
+Version 15 replaces the hunts, logic readers and two sweeps by ten readers over the whole system (the plain agents' prompt, unchanged) and one merge into `sweep.md`; verification, gate and closing step are unchanged. It is chosen from the curve of the ten plain reports on the `-c` sets: the mean number of planted defects found by k of them together is 1.4, 2.1, 2.7, 3.1, 3.6, 3.9, 4.3, 4.6, 4.8 and 5.0 for k = 1 … 10 (every subset averaged; counts only), still rising at ten. Version 15 is kept only if, on three triage runs per `-c` set:
+- planted defects found in the delivered dossier (README, `sweep.md`, `shared.md`, domains; never the reader files): at least 4.5 of 9 on average;
+- blind precision of its risk rows (two judges, same protocol as above) not below the ten plain agents';
+- at most about 4 M subagent tokens per run, and every run delivered at 0 gate errors without help;
+- product discovery: section 3 of the README holds at least ten business rules, each with a verified citation, and the diagrams the gate requires.
 
 ### Development sets (used for tuning)
 
@@ -123,6 +133,6 @@ No impact in any dossier is a number: a code-only audit cannot count occurrences
 
 ## Test logs
 
-Last run, 2026-11-27, on the working tree of version 14:
-- Python 3.15.2 (Windows): `python -m unittest discover -s scripts/tests` → `Ran 165 tests … OK`; `python -m unittest discover -s evals/tests` → `Ran 13 tests … OK`.
-- Python 3.8 (`python:3.8-slim`, Docker): the same two commands → `Ran 165 tests … OK` and `Ran 13 tests … OK`.
+Last run, 2026-11-28, on the working tree of version 15:
+- Python 3.15.2 (Windows): `python -m unittest discover -s scripts/tests` → `Ran 174 tests … OK`; `python -m unittest discover -s evals/tests` → `Ran 13 tests … OK`.
+- Python 3.8 (`python:3.8-slim`, Docker): the same two commands → `Ran 174 tests … OK` and `Ran 13 tests … OK`.
