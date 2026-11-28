@@ -71,6 +71,17 @@ Version 15 replaces the hunts, logic readers and two sweeps by ten readers over 
 - at most about 4 M subagent tokens per run, and every run delivered at 0 gate errors without help;
 - product discovery: section 3 of the README holds at least ten business rules, each with a verified citation, and the diagrams the gate requires.
 
+### Version 15, first run per `-c` set (2026-11-28): bar not met
+
+| Set | Dossier | The ten readers' files | Readers who found one | Rules linked to code (section 3) | Subagent tokens |
+|---|---|---|---|---|---|
+| `bench-ledger-c` | 0 / 3 | 0 / 3 | 0 of 10 | 25 of 25 | 4.2 M |
+| `bench-lnbits-c` | 1 / 3 | 1 / 3 | 6 of 10, all the same defect | 29 of 29 | 4.1 M |
+| `bench-hyperswitch-c` | 0 / 3 | 0 / 3 | 0 of 10 | 21 of 21 | 4.6 M |
+| **Total** | **1 / 9** | **1 / 9** | | | |
+
+All three delivered at 0 gate errors on their own; the merge lost nothing (dossier = readers). But the ten readers found far less than the ten plain agents (1 against 5 of 9), one by one (6 hits in 30 reader reports against 14 in 30 plain reports) and above all in diversity (the lnbits readers all found the same defect). The likely cause is the brief, not the number: the orchestrator gave every reader the same Phase 0 description and a risk focus extended with domain hints, so the ten looked at the same places; the plain agents had a short generic line. Not tested yet. The product-discovery criterion was met (21 to 29 business rules, each linked to its code); the recall and cost criteria were not.
+
 ### Development sets (used for tuning)
 
 | Set | Plain agent | v10 triage | v10 full | v11 triage | v12 search passes only |
