@@ -10,7 +10,7 @@ metadata:
 
 # Reverse-PRD
 
-_Skill version 16 (2026-11-28) · its search passes are version 14's, measured in `evals/results.md` (2.7 of 9 planted defects on average over nine runs, one plain agent 1.4, ten plain agents together 5 in one measurement, ten plain agents inside the tool 1); its two discovery readers are new in version 16 (version 15's ten plain readers found 1 of 9 and were dropped, but its rules-to-code tables were complete). What it costs, where it misses and how it compares with a plain agent is in `references/orchestration.md` ("What the evals show") and in every dossier's "How far to trust this" block._
+_Skill version 16 (2026-11-28) · costs, misses and comparison with a plain agent: `references/orchestration.md` ("What the evals show") and every dossier's "How far to trust this" block._
 
 ## Purpose
 
@@ -94,14 +94,14 @@ The budget protects context and stops runaway exploration; it is not a quota. To
 - `PARTIAL` — otherwise. P0 gets one continuation pass; then `PARTIAL` is final.
 - `BLOCKED` — cannot be audited; one line why.
 
-## Workflow
+## Instructions
 
 1. **Scoping (light).** Stacks, entry points, data stores, queues, external APIs, from cheap queries. Record the snapshot of each repo, the index revision, the interfaces in scope, the shared infrastructure, and the owners of each kind of question. Several stacks or sources of truth → `references/multi-stack.md`. An existing dossier → diff, update or start over.
 2. **Phase 0 plan → STOP.** Fill `templates/phase0.md` (with the mode), write it to `docs/reverse-prd/<system>/phase0.md`, show it and **stop until the user validates or amends it**. In diff mode the `diff_domains.py` report is the plan.
-2b. **Search passes and discovery readers.** Shared infrastructure once into `shared.md`; then, in parallel with the first breadth-first sweep, three open hunts without a checklist, each from a different slice, into `hunt-A.md`… (`templates/hunt-brief.md`), two line-by-line readings of the functions `scripts/rank_functions.py` ranks as deciding money, access, data scope and state into `logic-A.md` / `logic-B.md` (`templates/logic-brief.md`), and two discovery readers (`templates/explain-product-brief.md`, `templates/explain-system-brief.md`) into `explain-product.md` (actors, journeys, business rules with their code) and `explain-system.md` (components, flows, states, jobs, failures, runbook); a second sweep starts from what the first did not read and takes up every hunt and logic candidate (`templates/sweep-brief.md`, all into `sweep.md`). In `triage`, go to Step 6.
+2b. **Search passes and discovery readers.** Shared infrastructure once into `<dossier>/shared.md`; then, in parallel with the first breadth-first sweep, three open hunts without a checklist, each from a different slice, into `<dossier>/hunt-A.md`… (`templates/hunt-brief.md`), two line-by-line readings of the functions `scripts/rank_functions.py` ranks as deciding money, access, data scope and state into `<dossier>/logic-A.md` / `<dossier>/logic-B.md` (`templates/logic-brief.md`), and two discovery readers (`templates/explain-product-brief.md`, `templates/explain-system-brief.md`) into `<dossier>/explain-product.md` (actors, journeys, business rules with their code) and `<dossier>/explain-system.md` (components, flows, states, jobs, failures, runbook); a second sweep starts from what the first did not read and takes up every hunt and logic candidate (`templates/sweep-brief.md`, all into `<dossier>/sweep.md`). In `triage`, go to Step 6.
 3–4. **Domains** (`full`, `diff`) — one subagent per domain (`templates/subagent-brief.md`), each disposing of the sweep candidates it owns, self-checking with the script and returning its exit contract; the orchestrator writes the computed status and routes leads. **4b**: one continuation pass for each P0 domain still `PARTIAL`.
 5. **Observation** — integration checks on a non-production environment, or reproduction in isolation of the top risks' logic (`references/orchestration.md`, Step 5). Set the verification level.
-6. **Consolidate** — citation sheets, one verifier per P0 domain (`templates/verifier-brief.md`), one consolidator (`templates/consolidator-brief.md`) that fixes every failure, closes blocking code questions and writes `README.md`: decisions first, Part I in business words with ranked risks, Part II, Part III, data requests. After the last re-check round, `scripts/close_dossier.py` settles what is still unverified, mechanically; nobody edits a cited line after it. Deliver only with zero script errors.
+6. **Consolidate** — citation sheets, one verifier per P0 domain (`templates/verifier-brief.md`), one consolidator (`templates/consolidator-brief.md`) that fixes every failure, closes blocking code questions and writes `<dossier>/README.md`: decisions first, Part I in business words with ranked risks, Part II, Part III, data requests. After the last re-check round, `scripts/close_dossier.py` settles what is still unverified, mechanically; nobody edits a cited line after it. Deliver only with zero script errors.
 7. **Design Docs** (optional) from `templates/design-doc.md`.
 
 ## Troubleshooting

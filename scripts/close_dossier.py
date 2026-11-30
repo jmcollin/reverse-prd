@@ -9,7 +9,7 @@ two things block delivery and no further verifier may be run:
 - a citation no verdict covers (its line was added, moved or reworded after the last sheet);
 - a `fail` row of a verifier table without an outcome.
 
-This script settles both without judgment. It removes exactly those citations from their line:
+This script settles both mechanically. It removes exactly those citations from their line:
 - when the line keeps other citations, their verdicts still hold (the claim's words do not change);
 - when none is left, the line is tagged `[Gray area / To validate]`: the claim stays, marked as
   not proven.

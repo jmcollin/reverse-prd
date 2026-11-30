@@ -157,7 +157,7 @@ Verdicts `PROTECTED` / `PARTIAL` / `ABSENT` / `UNKNOWN`. Below the table: the wo
 **Degraded mode**: per external dependency, what happens when it is down (from the domains' "Degraded mode").
 
 ## 9. Technical debt, legacy pitfalls & gray areas
-- Dead vs active code, hardcoded values, hidden configuration, integrity risks without constraints.
+- Dead vs active code, hardcoded values, hidden configuration, integrity risks no constraint guards (database or code).
 - `[CODE / OBSERVATION CONFLICT DETECTED]` items.
 - _(Multi-stack)_ cross-system consistency risks.
 - Open questions not listed in "Decisions to take": one line each with its ID and owner.

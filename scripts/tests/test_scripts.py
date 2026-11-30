@@ -300,6 +300,19 @@ class DossierFixture(unittest.TestCase):
 
 
 class CheckDossierTests(DossierFixture):
+    def test_design_doc_with_a_template_placeholder_left_is_an_error(self):
+        self.write()
+        design = self.dossier / "design"
+        design.mkdir()
+        doc = design / "01-payouts.md"
+        doc.write_text('# Design Doc — 01 Payouts\n\n_Source: {{markdown link "domain file" to `../domains/01-payouts.md`}}_\n',
+                       encoding="utf-8")
+        errs = [e for e in self.errors(self.check(), "structure") if e["file"].startswith("design")]
+        self.assertEqual([(e["line"], "placeholder" in e["msg"]) for e in errs], [(3, True)], errs)
+        doc.write_text("# Design Doc — 01 Payouts\n\n_Source: [domain file](../domains/01-payouts.md)_\n", encoding="utf-8")
+        errs = [e for e in self.errors(self.check(), "structure") if e["file"].startswith("design")]
+        self.assertEqual(errs, [])
+
     def test_valid_dossier_has_no_error(self):
         data = self.check()
         self.assertEqual(self.errors(data), [], data["items"])
@@ -390,7 +403,8 @@ class CheckDossierTests(DossierFixture):
         self.assertTrue(self.errors(self.check(), "questions"))
 
     def test_sensitive_data_is_reported_but_placeholders_are_not(self):
-        self.write(domain_extra="\nContact jane.doe@shop.fr, key sk_live_abcdefghijklmnop, demo user@example.com\n")
+        real_email = "jane.doe" + "@" + "shop.fr"
+        self.write(domain_extra=f"\nContact {real_email}, key sk_live_abcdefghijklmnop, demo user@example.com\n")
         errs = self.errors(self.check(), "sensitive")
         kinds = " ".join(e["msg"] for e in errs)
         self.assertIn("email", kinds)

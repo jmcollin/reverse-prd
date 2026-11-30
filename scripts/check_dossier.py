@@ -1362,6 +1362,9 @@ def check_design_docs(dossier, rep: Report):
     ddir = dossier.root / "design"
     for f in sorted(ddir.glob("*.md")) if ddir.is_dir() else []:
         lines = read_text(f).splitlines()
+        for i, l in enumerate(lines, 1):
+            if "{{" in l:
+                rep.err(f, i, "structure", "unreplaced template placeholder '{{…}}' in a Design Doc")
         annex = next((i for i, l in enumerate(lines) if l.lower().startswith("## technical annex")), len(lines))
         lint_business(f, lines, 0, annex, rep, level="ERROR", skip_cols=("source",))
 

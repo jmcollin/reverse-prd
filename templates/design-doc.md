@@ -1,6 +1,6 @@
 # Design Doc — {{nn}} {{Domain}}
 
-_Source: [domain file](../domains/{{nn}}-{{slug}}.md) · Dossier: [README](../README.md) · Commit(s): {{sha per repo, from phase0}} · Status: Draft (written by the skill) | Validated (the decision owner agreed) · Decision owner: {{role, from the dossier's open questions, else [Gray area / To validate]}} · Date: {{YYYY-MM-DD}}_
+_Source: {{markdown link "domain file" to `../domains/<nn>-<slug>.md`}} · Dossier: {{markdown link "README" to `../README.md`}} · Commit(s): {{sha per repo, from phase0}} · Status: Draft (written by the skill) | Validated (the decision owner agreed) · Decision owner: {{role, from the dossier's open questions, else [Gray area / To validate]}} · Date: {{YYYY-MM-DD}}_
 
 > Sections 1–8 are written for a product manager: no code, no class or table names, money and users first.
 > **Facts**: every statement about today's behavior cites its source — a rule ID (`R{{nn}}.x`), an invariant (`I1`–`I5`), a shared fact (`S<n>`) or a domain — and keeps the confidence tag it has in the Reverse-PRD. No ID, no claim.
