@@ -33,11 +33,11 @@ _Snapshot: app @ {sha} · Budget tier: M · Pass: 1_
 Sellers are paid out. Main risk: a seller could be paid twice; impact unknown.
 
 ## Entities & state machines
-```mermaid
+\x60\x60\x60mermaid
 stateDiagram-v2
     [*] --> Pending
     Pending --> Paid : payout sent
-```
+\x60\x60\x60
 
 ## Actors & permissions
 | Actor | Can do | Enforced by | Evidence |
@@ -46,18 +46,18 @@ stateDiagram-v2
 
 ## Critical flows
 The amount is checked before the payout [Code: src/PayoutService.php:22-24 payout]
-```php
+\x60\x60\x60php
         if ($amount <= 0) {
             throw new \\InvalidArgumentException('Invalid amount');
         }
-```
+\x60\x60\x60
 
-```mermaid
+\x60\x60\x60mermaid
 sequenceDiagram
     participant W as Worker
     participant S as Stripe
     W->>S: create payout
-```
+\x60\x60\x60
 
 ## Business rules
 | ID | Business formulation | Exact rule (thresholds, formulas, delays, values) | Dependencies | Source of truth | Code evidence | Integration evidence | Confidence & risk |
@@ -92,9 +92,9 @@ Nothing.
 {questions}
 
 ## Exit contract
-- **Status**: `[DOMAIN STATUS: {status}]` — test.
-- **Budget used**: `tier M · 10/35 exploration calls · 1/7 files in depth`
-- **Key code evidence** (1–2): `[Code: src/PayoutService.php:25] — payout call`
+- **Status**: \x60[DOMAIN STATUS: {status}]\x60 — test.
+- **Budget used**: \x60tier M · 10/35 exploration calls · 1/7 files in depth\x60
+- **Key code evidence** (1–2): \x60[Code: src/PayoutService.php:25] — payout call\x60
 - **Integration**:
   - C01.1 · staging · admin · pay out · expected: paid · side effects: payout · result: {result}
 - **Diagrams**: 2 (1 state, 1 sequence)
@@ -117,7 +117,7 @@ Code only. {checked} citations checked by a verifier, 0 failed before fixes. Not
 - **What this tool misses**: "{misses}"
 
 ### Product decisions
-| # | Risk or decision (business words) | Options | Default if nobody decides | Impact (amount, count, or `unknown (D<n>)`) | Owner |
+| # | Risk or decision (business words) | Options | Default if nobody decides | Impact (amount, count, or \x60unknown (D<n>)\x60) | Owner |
 |---|---|---|---|---|---|
 {decision_rows}
 
@@ -126,13 +126,13 @@ Code only. {checked} citations checked by a verifier, 0 failed before fixes. Not
 |---|---|---|---|---|---|
 {eng_rows}
 
-> **How to read this dossier**: `[Gray area / To validate]` = not proven, with a question.
+> **How to read this dossier**: \x60[Gray area / To validate]\x60 = not proven, with a question.
 
 # Part I — Product
 ## 0. Executive summary & risk matrix
 {summary}
 
-| Rank | Domain | Risk (business words) | IDs (R / I / S / Q / K) | Likelihood | Confidence | Who is affected | Impact (amount, count, or `unknown (D<n>)`) | Recommended action |
+| Rank | Domain | Risk (business words) | IDs (R / I / S / Q / K) | Likelihood | Confidence | Who is affected | Impact (amount, count, or \x60unknown (D<n>)\x60) | Recommended action |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 01 | Seller paid twice | R01.1, I1 | possible | Inferred | sellers | unknown (D1) | never pay twice |
 
@@ -148,39 +148,39 @@ Worker pays out.
 ## 3. Business rules
 | ID | Domain | Business formulation | Exact rule in business terms (thresholds, delays, amounts) | Code | Confidence & risk |
 |---|---|---|---|---|---|
-| R01.1 | 01 | A payout needs a positive amount | the amount is above zero | `src/PayoutService.php:22-24` | Inferred from code |
+| R01.1 | 01 | A payout needs a positive amount | the amount is above zero | \x60src/PayoutService.php:22-24\x60 | Inferred from code |
 # Part II — Engineering
 ## 4. Boundaries
-```mermaid
+\x60\x60\x60mermaid
 flowchart LR
   Seller["Seller"] -->|asks| Worker["Payout worker"]
   Worker -->|pays| Bank["Bank API"]
   Worker -->|writes| Ledger[("Ledger")]
-```
+\x60\x60\x60
 Sources:
-- `src/PayoutService.php:25` (worker to bank)
-- `src/PayoutService.php:22-24` (amount check before the write)
+- \x60src/PayoutService.php:25\x60 (worker to bank)
+- \x60src/PayoutService.php:22-24\x60 (amount check before the write)
 
 **Deployment**: none described in the repos.
 
 **Data model**:
-```mermaid
+\x60\x60\x60mermaid
 erDiagram
   SELLER ||--o{ PAYOUT : receives
-```
-Sources: `src/PayoutService.php:22-24` (the payout record).
+\x60\x60\x60
+Sources: \x60src/PayoutService.php:22-24\x60 (the payout record).
 ## 5. Model
-```mermaid
+\x60\x60\x60mermaid
 sequenceDiagram
   Worker->>Bank: payout
-```
-Sources: `src/PayoutService.php:25` (the payout call).
+\x60\x60\x60
+Sources: \x60src/PayoutService.php:25\x60 (the payout call).
 
-```mermaid
+\x60\x60\x60mermaid
 stateDiagram-v2
   [*] --> Paid : payout sent
-```
-Sources: `src/PayoutService.php:25` (the payout call).
+\x60\x60\x60
+Sources: \x60src/PayoutService.php:25\x60 (the payout call).
 ## 6. Invariants
 I1 absent.
 # Part III — Operations & support
@@ -235,14 +235,14 @@ class DossierFixture(unittest.TestCase):
             f"| app | {self.repo.as_posix()} | main | {self.sha} | none | commit |\n\n"
             "| # | Slug | Domain | Priority | Why | Entry points / search leads | Owns (boundary) | Size signals | Budget tier |\n"
             "|---|---|---|---|---|---|---|---|---|\n"
-            "| 01 | payouts | Payouts | P0 | money | `src/PayoutService.php` | payouts | 1 | M |\n",
+            "| 01 | payouts | Payouts | P0 | money | \x60src/PayoutService.php\x60 | payouts | 1 | M |\n",
             encoding="utf-8")
         for name in ("hunt-A", "hunt-B", "hunt-C", "logic-A", "logic-B"):  # the search passes of Step 2b found nothing
             (self.dossier / f"{name}.md").write_text(f"# {name}\n\nNo candidate.\n", encoding="utf-8")
         for name, titles in (("explain-product", ("Actors", "Journeys", "Business rules", "Glossary")),
                              ("explain-system", ("Components and stores", "Main flows", "Jobs and schedules", "Runbook"))):
             (self.dossier / f"{name}.md").write_text(  # the discovery readers of Step 2b
-                f"# {name}\n\n" + "".join(f"## {t}\nSee `src/PayoutService.php:22-24`.\n\n" for t in titles), encoding="utf-8")
+                f"# {name}\n\n" + "".join(f"## {t}\nSee \x60src/PayoutService.php:22-24\x60.\n\n" for t in titles), encoding="utf-8")
         self.write(status="COVERED (code only)")
 
     def tearDown(self):
@@ -305,7 +305,7 @@ class CheckDossierTests(DossierFixture):
         design = self.dossier / "design"
         design.mkdir()
         doc = design / "01-payouts.md"
-        doc.write_text('# Design Doc — 01 Payouts\n\n_Source: {{markdown link "domain file" to `../domains/01-payouts.md`}}_\n',
+        doc.write_text('# Design Doc — 01 Payouts\n\n_Source: {{markdown link "domain file" to \x60../domains/01-payouts.md\x60}}_\n',
                        encoding="utf-8")
         errs = [e for e in self.errors(self.check(), "structure") if e["file"].startswith("design")]
         self.assertEqual([(e["line"], "placeholder" in e["msg"]) for e in errs], [(3, True)], errs)
@@ -349,7 +349,7 @@ class CheckDossierTests(DossierFixture):
         self.assertTrue(any("2 files match" in e["msg"] for e in errs), errs)
 
     def test_extract_that_does_not_match_code_is_an_error(self):
-        self.write(domain_extra="\nCheck [Code: src/PayoutService.php:22-24]\n```php\n$fake = invented();\n$other = alsoInvented();\n```\n")
+        self.write(domain_extra="\nCheck [Code: src/PayoutService.php:22-24]\n\x60\x60\x60php\n$fake = invented();\n$other = alsoInvented();\n\x60\x60\x60\n")
         errs = self.errors(self.check(), "citation")
         self.assertTrue(any("extract does not match" in e["msg"] for e in errs), errs)
 
@@ -412,17 +412,17 @@ class CheckDossierTests(DossierFixture):
         self.assertEqual(len([e for e in errs if "email" in e["msg"]]), 1)
 
     def test_mermaid_bad_state_id_is_an_error(self):
-        self.write(domain_extra="\n```mermaid\nstateDiagram-v2\n    Pending --> Paid-Out : done\n```\n")
+        self.write(domain_extra="\n\x60\x60\x60mermaid\nstateDiagram-v2\n    Pending --> Paid-Out : done\n\x60\x60\x60\n")
         self.assertTrue(self.errors(self.check(), "mermaid"))
 
     def test_code_words_in_part_one_are_errors(self):
-        self.write(summary="The `expectedRevision` flag and `CRONJOB=true` disable checks; see payoutService too.")
+        self.write(summary="The \x60expectedRevision\x60 flag and \x60CRONJOB=true\x60 disable checks; see payoutService too.")
         errs = self.errors(self.check(), "business-text")  # identifiers stay errors after the v14 demotions
         for term in ("expectedRevision", "CRONJOB=true", "payoutService"):
             self.assertTrue(any(term in e["msg"] for e in errs), (term, errs))
 
     def test_unknown_invariant_variants_keep_partial(self):
-        for cell in ("**UNKNOWN**", "UNKNOWN (writer not read)", "`UNKNOWN`"):
+        for cell in ("**UNKNOWN**", "UNKNOWN (writer not read)", "\x60UNKNOWN\x60"):
             self.write()
             p = self.dossier / "domains" / "01-payouts.md"
             p.write_text(p.read_text(encoding="utf-8").replace(
@@ -637,7 +637,7 @@ class CheckDossierTests(DossierFixture):
         phase0 = self.dossier / "phase0.md"
         phase0.write_text(phase0.read_text(encoding="utf-8").replace(self.sha, self.git("rev-parse", "HEAD").strip()), encoding="utf-8")
         self.sha = self.git("rev-parse", "HEAD").strip()
-        self.write(domain_extra="\nDeploy runs a script [Code: Makefile:3-4]\nPast the end `Makefile:40-41`\n")
+        self.write(domain_extra="\nDeploy runs a script [Code: Makefile:3-4]\nPast the end \x60Makefile:40-41\x60\n")
         data = self.check()
         msgs = [e["msg"] for e in self.errors(data, "citation")]
         self.assertTrue(any("Makefile:40-41" in m for m in msgs), msgs)
@@ -987,11 +987,11 @@ class DiffDomainsTests(DossierFixture):
         self.assertIn("src/PayoutService.php", data["domains"]["01-payouts.md"]["cited_files_changed"])
 
     def test_absence_search_over_a_changed_scope_must_be_rerun(self):
-        self.write(domain_extra="\nNo lock [Search: `lock` in src → 0 hits]\n")
+        self.write(domain_extra="\nNo lock [Search: \x60lock\x60 in src → 0 hits]\n")
         (self.repo / "src" / "Other.php").write_text("<?php\n// lock added\n", encoding="utf-8")
         self.commit("other")
         data = self.diff()
-        self.assertIn("`lock` in src", data["domains"]["01-payouts.md"]["searches_to_rerun"])
+        self.assertIn("\x60lock\x60 in src", data["domains"]["01-payouts.md"]["searches_to_rerun"])
 
     def test_change_outside_every_domain_is_listed_as_uncovered(self):
         (self.repo / "tools").mkdir()
@@ -1073,9 +1073,9 @@ class CitationFormTests(DossierFixture):
         for form in ("Worker pays out (PayoutService.php, 22-24).", "Worker pays out, PayoutService.php (22-24).",
                      "Worker pays out, PayoutService.php:22 to 24.", "Worker pays out, lines 22 to 24 of PayoutService.php.",
                      "Worker pays out, src/PayoutService.php:22-24.", "Worker pays out, PayoutService.php#L22-L24.",
-                     "Worker pays out, `PayoutService.php`:22-24.", "Worker pays out, PayoutService.php: 22-24.",
-                     "Worker pays out, `src/PayoutService.php` 22-24.",
-                     "Worker pays out, `src/PayoutService.php:L22-L24`.", "Worker pays out [Code: PayoutService.php:L22 payout]."):
+                     "Worker pays out, \x60PayoutService.php\x60:22-24.", "Worker pays out, PayoutService.php: 22-24.",
+                     "Worker pays out, \x60src/PayoutService.php\x60 22-24.",
+                     "Worker pays out, \x60src/PayoutService.php:L22-L24\x60.", "Worker pays out [Code: PayoutService.php:L22 payout]."):
             with self.subTest(form=form):
                 self.write()
                 self.readme_line(form)
@@ -1088,11 +1088,11 @@ class CitationFormTests(DossierFixture):
 
     def test_backtick_citation_with_l_prefixed_extra_range_is_parsed(self):
         base = self.check()["citations"]["total"]
-        self.write(domain_extra="\nThe check and the call `src/PayoutService.php:20-21, L22-24`\n")
+        self.write(domain_extra="\nThe check and the call \x60src/PayoutService.php:20-21, L22-24\x60\n")
         self.assertEqual(self.check()["citations"]["total"], base + 2)
 
     def test_extensionless_path_with_a_directory_is_a_citation_and_a_url_is_not(self):
-        self.write(domain_extra="\nDeploy step `bin/deploy:3-5`\nBroker `nats://localhost:4222/x` and `http://host/a:80`\n")
+        self.write(domain_extra="\nDeploy step \x60bin/deploy:3-5\x60\nBroker \x60nats://localhost:4222/x\x60 and \x60http://host/a:80\x60\n")
         msgs = [e["msg"] for e in self.errors(self.check(), "citation")]
         self.assertTrue(any("bin/deploy" in m and "not found" in m for m in msgs), msgs)
         self.assertFalse(any("nats" in m or "host/a" in m for m in msgs), msgs)
@@ -1201,7 +1201,7 @@ class RenderBriefTests(unittest.TestCase):
         asks for its own file only."""
         orch = (SCRIPTS.parent / "references" / "orchestration.md").read_text(encoding="utf-8")
         listed = re.search(r"Discovery brief keys: ([^(\n]*)", orch).group(1)
-        keys = sorted(set(re.findall(r"`([^`]+)`", listed)))
+        keys = sorted(set(re.findall(r"\x60([^\x60]+)\x60", listed)))
         self.assertEqual(keys, sorted(["system", "repos", "one-line", "domain list", "dossier", "tools", "index status", "calls"]))
         for part, other in (("product", "system"), ("system", "product")):
             text = (SCRIPTS.parent / "templates" / f"explain-{part}-brief.md").read_text(encoding="utf-8")
@@ -1275,7 +1275,7 @@ class DiagramTests(DossierFixture):
         self.assertFalse(any("fewer than 4 nodes" in m for m in self.diag_errors()))
 
     def test_sources_with_few_citations_are_a_warning(self):
-        self.edit_readme("- `src/PayoutService.php:22-24` (amount check before the write)\n", "")
+        self.edit_readme("- \x60src/PayoutService.php:22-24\x60 (amount check before the write)\n", "")
         self.edit_readme(self.MAP, self.MAP + "\n  Worker -->|alerts| Ops[\"Operations\"]\n  Ops -->|retries| Worker")
         self.assertTrue(any("cite at least" in e["msg"] for e in self.warnings(self.check(), "diagrams")))
         self.assertFalse(any("cite at least" in m for m in self.diag_errors()))
@@ -1305,16 +1305,16 @@ class DiagramTests(DossierFixture):
         self.assertTrue(any("stateDiagram" in m for m in self.diag_errors()))
 
     def test_diagram_needs_a_sources_line_with_a_citation(self):
-        self.edit_readme("Sources: `src/PayoutService.php:25` (the payout call).\n\n```mermaid\nstateDiagram",
-                         "Drawn from memory.\n\n```mermaid\nstateDiagram")
+        self.edit_readme("Sources: \x60src/PayoutService.php:25\x60 (the payout call).\n\n\x60\x60\x60mermaid\nstateDiagram",
+                         "Drawn from memory.\n\n\x60\x60\x60mermaid\nstateDiagram")
         self.assertTrue(any("Sources" in m for m in self.diag_errors()))
 
     def test_flowchart_labels_that_break_rendering_are_refused(self):
-        self.write(domain_extra="\n```mermaid\nflowchart LR\n  A[Pay (twice)] --> end\n  A -->|a;b| B\n```\n")
+        self.write(domain_extra="\n\x60\x60\x60mermaid\nflowchart LR\n  A[Pay (twice)] --> end\n  A -->|a;b| B\n\x60\x60\x60\n")
         msgs = [e["msg"] for e in self.errors(self.check(), "mermaid")]
         self.assertTrue(any("must be quoted" in m for m in msgs), msgs)
         self.assertTrue(any("edge label" in m for m in msgs), msgs)
-        self.write(domain_extra="\n```mermaid\nflowchart LR\n  A[\"Pay (twice)\"] --> B[(Ledger DB)]\n  end[x] --> A\n```\n")
+        self.write(domain_extra="\n\x60\x60\x60mermaid\nflowchart LR\n  A[\"Pay (twice)\"] --> B[(Ledger DB)]\n  end[x] --> A\n\x60\x60\x60\n")
         msgs = [e["msg"] for e in self.errors(self.check(), "mermaid")]
         self.assertFalse(any("must be quoted" in m for m in msgs), msgs)
         self.assertTrue(any("'end'" in m for m in msgs), msgs)
@@ -1324,11 +1324,11 @@ class HuntTests(DossierFixture):
     def test_every_hunt_candidate_is_taken_up_in_the_sweep(self):
         (self.dossier / "hunt.md").write_text(
             "# Open hunt\n\n| ID | Candidate risk | Mechanism | Evidence |\n|---|---|---|---|\n"
-            "| H1 | Paid twice | retry | `src/PayoutService.php:25` |\n| H2 | Lost refund | swallow | `src/PayoutService.php:22-24` |\n",
+            "| H1 | Paid twice | retry | \x60src/PayoutService.php:25\x60 |\n| H2 | Lost refund | swallow | \x60src/PayoutService.php:22-24\x60 |\n",
             encoding="utf-8")
         (self.dossier / "sweep.md").write_text(
             "# Risk sweep\n\n| ID | Candidate risk (business words) | Mechanism (one line) | Evidence | Confidence | Severity guess | Owning domain |\n"
-            "|---|---|---|---|---|---|---|\n| K1 | Paid twice | retry, from H1 | `src/PayoutService.php:25` | [Inferred from code (untested)] | high | 01 |\n",
+            "|---|---|---|---|---|---|---|\n| K1 | Paid twice | retry, from H1 | \x60src/PayoutService.php:25\x60 | [Inferred from code (untested)] | high | 01 |\n",
             encoding="utf-8")
         msgs = [e["msg"] for e in self.errors(self.check(), "hunt")]
         self.assertTrue(any(m.startswith("H2 ") for m in msgs), msgs)
@@ -1339,11 +1339,11 @@ class LogicAndPrefixTests(DossierFixture):
     def test_every_logic_candidate_is_taken_up_in_the_sweep(self):
         (self.dossier / "logic-A.md").write_text(
             "# Logic reading A\n\n| ID | Candidate risk | Mechanism | Evidence |\n|---|---|---|---|\n"
-            "| LA1 | Paid twice | check ignores amount | `src/PayoutService.php:22-24` |\n"
-            "| LA2 | Wrong fee | unit | `src/PayoutService.php:25` |\n", encoding="utf-8")
+            "| LA1 | Paid twice | check ignores amount | \x60src/PayoutService.php:22-24\x60 |\n"
+            "| LA2 | Wrong fee | unit | \x60src/PayoutService.php:25\x60 |\n", encoding="utf-8")
         (self.dossier / "sweep.md").write_text(
             "# Risk sweep\n\n| ID | Candidate risk (business words) | Mechanism (one line) | Evidence | Confidence | Severity guess | Owning domain |\n"
-            "|---|---|---|---|---|---|---|\n| K1 | Paid twice | from LA1 | `src/PayoutService.php:22-24` | [Inferred from code (untested)] | high | 01 |\n",
+            "|---|---|---|---|---|---|---|\n| K1 | Paid twice | from LA1 | \x60src/PayoutService.php:22-24\x60 | [Inferred from code (untested)] | high | 01 |\n",
             encoding="utf-8")
         msgs = [e["msg"] for e in self.errors(self.check(), "hunt")]
         self.assertTrue(any(m.startswith("LA2 ") for m in msgs), msgs)
@@ -1391,7 +1391,7 @@ class RankFunctionsTests(unittest.TestCase):
 
     def test_deciding_functions_rank_above_others_and_tests_are_skipped(self):
         out = self.rank("--top", "10")
-        names = re.findall(r"\| \d+ \| `(\w+)` \|", out)
+        names = re.findall(r"\| \d+ \| \x60(\w+)\x60 \|", out)
         self.assertIn("has_scope", names)
         self.assertIn("CheckBalance", names)
         self.assertIn("refundable_amount", names)
@@ -1436,7 +1436,7 @@ class CandidateTakeUpTests(DossierFixture):
     def files(self, sweep_rows="", refuted="", hunt_header="| ID | Candidate risk | Mechanism | Evidence |"):
         for name, prefix in (("hunt-A", "HA"), ("hunt-B", "HB"), ("hunt-C", "HC"), ("logic-A", "LA"), ("logic-B", "LB")):
             (self.dossier / f"{name}.md").write_text(
-                f"# {name}\n\n{hunt_header}\n|---|---|---|---|\n| {prefix}1 | Paid twice | retry | `src/PayoutService.php:25` |\n",
+                f"# {name}\n\n{hunt_header}\n|---|---|---|---|\n| {prefix}1 | Paid twice | retry | \x60src/PayoutService.php:25\x60 |\n",
                 encoding="utf-8")
         (self.dossier / "sweep.md").write_text(self.SWEEP_HEAD + sweep_rows + "\n**Refuted hunt candidates**:\n" + refuted,
                                                encoding="utf-8")
@@ -1450,9 +1450,9 @@ class CandidateTakeUpTests(DossierFixture):
         p0.write_text(f"Mode: {mode}\n\n" + text, encoding="utf-8")
 
     def test_all_disposed_of_gives_no_error(self):
-        self.files("| K1 | Paid twice | retry, from HA1, also HB1, HC1 and LA1 | `src/PayoutService.php:25` | "
+        self.files("| K1 | Paid twice | retry, from HA1, also HB1, HC1 and LA1 | \x60src/PayoutService.php:25\x60 | "
                    "[Inferred from code (untested)] | high | 01 |\n",
-                   "- LB1 — the amount is checked first `src/PayoutService.php:22-24`\n")
+                   "- LB1 — the amount is checked first \x60src/PayoutService.php:22-24\x60\n")
         self.assertEqual(self.hunt_errors(), [])
 
     def test_search_passes_and_discovery_readers_are_required_in_triage_and_full_not_in_diff(self):
@@ -1473,14 +1473,14 @@ class CandidateTakeUpTests(DossierFixture):
         self.assertTrue(any("logic-B.md is missing" in m for m in self.hunt_errors()))
 
     def test_an_id_mentioned_in_prose_is_not_disposed_of(self):
-        self.files("| K1 | Paid twice | retry | `src/PayoutService.php:25` | [Inferred from code (untested)] | high | 01 |\n",
+        self.files("| K1 | Paid twice | retry | \x60src/PayoutService.php:25\x60 | [Inferred from code (untested)] | high | 01 |\n",
                    "Seen: HA1 HB1 HC1 LA1 LB1.\n")
         self.assertEqual(len([m for m in self.hunt_errors() if "not disposed of" in m]), 5)
 
     def test_a_bold_id_in_a_refutation_counts(self):
-        self.files("| K1 | Paid twice | retry, from HA1, also HB1, HC1 and LA1 | `src/PayoutService.php:25` | "
+        self.files("| K1 | Paid twice | retry, from HA1, also HB1, HC1 and LA1 | \x60src/PayoutService.php:25\x60 | "
                    "[Inferred from code (untested)] | high | 01 |\n",
-                   "- **LB1** — the amount is checked first `src/PayoutService.php:22-24`\n")
+                   "- **LB1** — the amount is checked first \x60src/PayoutService.php:22-24\x60\n")
         self.assertEqual(self.hunt_errors(), [])
 
     def test_a_discovery_file_without_its_sections_is_an_error(self):
@@ -1495,8 +1495,8 @@ class CandidateTakeUpTests(DossierFixture):
         self.files()
         (self.dossier / "hunt-C.md").write_text(
             "# hunt-C\n\n| ID | Candidate risk | Mechanism | Evidence |\n|---|---|---|---|\n"
-            "|  | Lost refund | swallow | `src/PayoutService.php:22-24` |\n"
-            "| HC12 | Paid twice | retry | `src/PayoutService.php:25` |\n| HC12 | Paid again | retry | `src/PayoutService.php:25` |\n",
+            "|  | Lost refund | swallow | \x60src/PayoutService.php:22-24\x60 |\n"
+            "| HC12 | Paid twice | retry | \x60src/PayoutService.php:25\x60 |\n| HC12 | Paid again | retry | \x60src/PayoutService.php:25\x60 |\n",
             encoding="utf-8")
         msgs = self.hunt_errors()
         self.assertTrue(any("candidate ID '' must be HC<n>" in m for m in msgs), msgs)
@@ -1505,8 +1505,8 @@ class CandidateTakeUpTests(DossierFixture):
 
     def test_discovery_notes_are_not_checked_as_citations_or_diagrams(self):
         self.files()
-        note = ("# notes\n\n## Business rules\n- A payout needs a positive amount `src/PayoutService.php:L22-L24`\n\n"
-                "```mermaid\nflowchart LR\n  A -->|pays; twice| B\n```\n")
+        note = ("# notes\n\n## Business rules\n- A payout needs a positive amount \x60src/PayoutService.php:L22-L24\x60\n\n"
+                "\x60\x60\x60mermaid\nflowchart LR\n  A -->|pays; twice| B\n\x60\x60\x60\n")
         (self.dossier / "explain-product.md").write_text(note, encoding="utf-8")
         data = self.check()
         self.assertEqual([e for e in self.errors(data, "citation") + self.errors(data, "mermaid") if "explain" in e.get("file", "")], [])
@@ -1560,14 +1560,14 @@ class PageOneTests(DossierFixture):
     def test_section_3_maps_rules_to_their_code(self):
         rules = lambda: self.errors(self.check(), "rules")
         self.assertEqual(rules(), [])
-        self.edit_readme("| `src/PayoutService.php:22-24` | Inferred from code |", "| none | Inferred from code |")
+        self.edit_readme("| \x60src/PayoutService.php:22-24\x60 | Inferred from code |", "| none | Inferred from code |")
         self.assertTrue(any("links no business rule" in e["msg"] for e in rules()))
         self.edit_readme("| Exact rule in business terms (thresholds, delays, amounts) | Code |",
                          "| Exact rule in business terms (thresholds, delays, amounts) | Where |")
         self.assertTrue(any("Code column" in e["msg"] for e in rules()))
 
     def test_an_empty_code_tag_is_not_a_link_and_a_table_without_code_is_refused(self):
-        self.edit_readme("| `src/PayoutService.php:22-24` | Inferred from code |", "| [Code: none] | Inferred from code |")
+        self.edit_readme("| \x60src/PayoutService.php:22-24\x60 | Inferred from code |", "| [Code: none] | Inferred from code |")
         data = self.check()
         self.assertTrue(any("links no business rule" in e["msg"] for e in self.errors(data, "rules")))
         self.assertTrue(any("rule without its code" in w["msg"] for w in self.warnings(data, "rules")))
@@ -1614,7 +1614,7 @@ class RoundCapTests(DossierFixture):
     def test_rendered_briefs_are_not_read_as_claims(self):
         b = self.dossier / ".briefs"
         b.mkdir()
-        (b / "brief-sweep-1.md").write_text("Example: `machine.go:998-1008` or file.php lines 3-4\n", encoding="utf-8")
+        (b / "brief-sweep-1.md").write_text("Example: \x60machine.go:998-1008\x60 or file.php lines 3-4\n", encoding="utf-8")
         self.assertFalse([e for e in self.errors(self.check(), "citation") if ".briefs" in e.get("file", "")])
         self.assertFalse([e for e in self.errors(self.check(), "citation") if "machine.go" in e["msg"]])
 
@@ -1629,8 +1629,8 @@ class CloseDossierTests(RoundCapTests):
         return self.dossier / "domains" / "01-payouts.md"
 
     def rounds(self, last_row="| 1 | fail | x | not proven | narrow | |\n", extra_line=None):
-        """Rounds 2-4 each add one claim; round 4's verifier table holds `last_row` (one entry,
-        or two when `extra_line` adds a second cited line before the last sheet)."""
+        """Rounds 2-4 each add one claim; round 4's verifier table holds 'last_row' (one entry,
+        or two when 'extra_line' adds a second cited line before the last sheet)."""
         cdir = self.dossier / ".checks"
         for k in (2, 3, 4):
             if k == 4 and extra_line:
@@ -1678,17 +1678,17 @@ class CloseDossierTests(RoundCapTests):
         p = self.domain()
         line = "Round 2 claim: the call follows the guard [Code: src/PayoutService.php:25 payout]"
         # a citation added with no other word keeps the claim's words: the first verdict still holds
-        p.write_text(p.read_text(encoding="utf-8").replace(line, line + " `src/PayoutService.php:22-24`"), encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace(line, line + " \x60src/PayoutService.php:22-24\x60"), encoding="utf-8")
         self.close()
         text = p.read_text(encoding="utf-8")
         self.assertIn(line, text)  # only the unverified citation is gone; no gray tag
-        self.assertNotIn(line + " `src", text)
+        self.assertNotIn(line + " \x60src", text)
         self.sync_trust()
         self.assertEqual(self.errors(self.check()), [])
 
     def test_a_failed_citation_next_to_a_passing_one_is_removed_alone(self):
         cdir = self.rounds(last_row="| 1 | pass | | | | |\n| 2 | fail | x | not proven | narrow | |\n",
-                           extra_line="Both checks run [Code: src/PayoutService.php:25 payout] and `src/PayoutService.php:22-24`")
+                           extra_line="Both checks run [Code: src/PayoutService.php:25 payout] and \x60src/PayoutService.php:22-24\x60")
         sheet = (cdir / "01-payouts.citations-4.md").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r"^## \d+\. ", sheet, re.M)), 3, sheet)  # round-4 claim + both citations
         heads = re.findall(r"^## \d+\. .*$", sheet, re.M)  # entries follow the file's order
@@ -1698,7 +1698,7 @@ class CloseDossierTests(RoundCapTests):
         self.close()
         text = self.domain().read_text(encoding="utf-8")
         self.assertIn("Both checks run [Code: src/PayoutService.php:25 payout] and ", text)
-        self.assertNotIn("and `src/PayoutService.php:22-24`", text)
+        self.assertNotIn("and \x60src/PayoutService.php:22-24\x60", text)
         self.assertIn("the claim keeps its other verified citations", (cdir / "01-payouts.verify-4.md").read_text(encoding="utf-8"))
         self.sync_trust()
         self.assertEqual(self.errors(self.check()), [])
@@ -1791,12 +1791,12 @@ class CloseDossierTests(RoundCapTests):
         sys.path.insert(0, str(SCRIPTS))
         from close_dossier import rewrite_line
         both = {"?/a.py:1-2", "?/b.py:3-4"}
-        self.assertEqual(rewrite_line("Paid twice (`a.py:1-2`, `b.py:3-4`).", 1, [], both), "Paid twice ([Gray area / To validate]).")
+        self.assertEqual(rewrite_line("Paid twice (\x60a.py:1-2\x60, \x60b.py:3-4\x60).", 1, [], both), "Paid twice ([Gray area / To validate]).")
         self.assertEqual(rewrite_line("| R1 | rule | [Code: a.py:1-2], [Code: b.py:3-4] | x |", 1, [], both),
                          "| R1 | rule | [Gray area / To validate] | x |")
-        self.assertEqual(rewrite_line("[Gray area / To validate] guess `a.py:1-2`", 1, [], both), "[Gray area / To validate] guess")
-        self.assertEqual(rewrite_line("Calls `save()` once [Code: a.py:1-2]", 1, [], both), "Calls `save()` once [Gray area / To validate]")
-        self.assertEqual(rewrite_line("A [Code: a.py:1-2] and `b.py:3-4` here", 1, [], {"?/b.py:3-4"}), "A [Code: a.py:1-2] and  here")
+        self.assertEqual(rewrite_line("[Gray area / To validate] guess \x60a.py:1-2\x60", 1, [], both), "[Gray area / To validate] guess")
+        self.assertEqual(rewrite_line("Calls \x60save()\x60 once [Code: a.py:1-2]", 1, [], both), "Calls \x60save()\x60 once [Gray area / To validate]")
+        self.assertEqual(rewrite_line("A [Code: a.py:1-2] and \x60b.py:3-4\x60 here", 1, [], {"?/b.py:3-4"}), "A [Code: a.py:1-2] and  here")
         self.assertEqual(rewrite_line("no citation here", 1, [], both), "no citation here")
 
 
@@ -1808,7 +1808,7 @@ class GateUnchangedLineTests(RoundCapTests):
         self.check("--extract-dir", ".checks")
         cdir = self.dossier / ".checks"
         (cdir / "01-payouts.verify-2.md").write_text(VERIFY_HEAD + "| 1 | pass | | | | |\n", encoding="utf-8")
-        p.write_text(p.read_text(encoding="utf-8").replace(line, line + " and `src/PayoutService.php:22-24`"), encoding="utf-8")
+        p.write_text(p.read_text(encoding="utf-8").replace(line, line + " and \x60src/PayoutService.php:22-24\x60"), encoding="utf-8")
         self.check("--extract-dir", ".checks")  # the delta holds only the new citation
         (cdir / "01-payouts.verify-3.md").write_text(VERIFY_HEAD + "| 1 | fail | x | y | z | fixed: narrowed to L22-L24 |\n",
                                                     encoding="utf-8")
@@ -1822,6 +1822,20 @@ class GateUnchangedLineTests(RoundCapTests):
         (self.dossier / ".checks" / "01-payouts.verify-2.md").write_text(
             VERIFY_HEAD + "| 1 | fail | x | y | z | fixed: narrowed to L120-L125 |\n", encoding="utf-8")
         self.assertTrue(any("unchanged since the sheet" in e["msg"] for e in self.errors(self.check(), "verifier")))
+
+
+class ScannerFriendlySourceTests(unittest.TestCase):
+    def test_no_literal_backtick_in_string_literals(self):
+        """Skill security scanners parse Python like shell: a backtick in a string literal opens a command
+        substitution they cannot close. Write it as \\x60 (see check_dossier.py)."""
+        import io
+        import tokenize
+        kinds = {tokenize.STRING} | {getattr(tokenize, n) for n in ("FSTRING_MIDDLE", "TSTRING_MIDDLE") if hasattr(tokenize, n)}
+        for path in (SCRIPTS / "check_dossier.py", Path(__file__)):
+            src = path.read_text(encoding="utf-8")
+            hits = [t.start[0] for t in tokenize.generate_tokens(io.StringIO(src).readline)
+                    if t.type in kinds and chr(96) in t.string]
+            self.assertEqual(hits, [], f"{path.name}: literal backtick in a string at lines {hits}")
 
 
 if __name__ == "__main__":

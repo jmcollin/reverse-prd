@@ -16,7 +16,7 @@ verification level, business words in product sections, coverage table, IDs,
 verifier failures resolved, sweep candidates dispositioned, PII and secrets, Mermaid
 label rules.
 
-With --extract-dir, writes one `<file>.citations.md` sheet per domain file and shared.md
+With --extract-dir, writes one \x60<file>.citations.md\x60 sheet per domain file and shared.md
 (claim + code at the cited lines, secrets masked) for the evidence verifier.
 Exit code: 1 when an error is found (warnings too with --strict), 2 when git is missing.
 """
@@ -51,9 +51,12 @@ README_SECTIONS = ["Decisions to take", "Part I", "0.", "1.", "2.", "3.", "Part 
 TRIAGE_SECTIONS = ["Decisions to take", "Part I", "0.", "1.", "2.", "3.", "Part II", "4.", "5.", "Part III", "7.", "8.",
                    "Data requests"]
 VERIFIER_OUTCOMES = ("fixed", "downgraded", "rejected")
+# String literals in this file and its tests write the backtick as \x60: skill security scanners parse
+# Python like shell, and a literal backtick in a string opens a command substitution they cannot close,
+# which leaves the scan incomplete. A test keeps literal backticks out of string literals.
 # what proves a table row: a code or search citation, observed or reproduced evidence, or an explicit gray area
 ID_REF = re.compile(r"\b(?:R\d{2}\.\d+|S\d+|K\d+|Q\d{2}\.\d+|I[1-5])\b")
-EVIDENCE_MARK = re.compile(r"\[(?:Code|Search|Integration|Verified|Reproduced|Gray area)\b|`[^`\s]+\.[A-Za-z0-9]{1,6}:\d+")
+EVIDENCE_MARK = re.compile(r"\[(?:Code|Search|Integration|Verified|Reproduced|Gray area)\b|\x60[^\x60\s]+\.[A-Za-z0-9]{1,6}:\d+")
 # a size class in capitals (a lone "s" of "seller's" is not one) or a number of engineer-days / weeks
 COST_OK = re.compile(r"(?<![\w'’])(?:XS|S|M|L|XL)(?![\w'’])|\d+(?:[.,]\d+)?\s*(?i:engineer[- ]?)?(?i:days?|weeks?)\b")
 TRUST_SECTION = "How far to trust this"
@@ -73,14 +76,14 @@ CODE_WORDS = re.compile(r"\b(?:locks?|listeners?|queues?|queued|webhooks?|handle
 _FILE = (r"(?:[\w./-]+\.[A-Za-z][A-Za-z0-9]{0,5}|(?:[\w./-]*/)?(?:Makefile|Dockerfile|Containerfile|Gemfile|Rakefile|"
          r"Jenkinsfile|Procfile|Justfile|Vagrantfile|Brewfile|Podfile|BUILD|WORKSPACE))")
 NONSTD_CITES = [re.compile(p, re.I) for p in (
-    r"`?" + _FILE + r"`?\s*,?\s*\(?\s*(?:lines?\s+\d+|L\d+)(?:\s*[-–]\s*L?\d+)?",
-    r"`?" + _FILE + r"`?\s*(?:,|\()\s*L?\d+\s*[-–]\s*L?\d+",
-    r"`?" + _FILE + r"`?:\d+\s+to\s+\d+",
-    r"\blines?\s+\d+\s*(?:[-–]|to)\s*\d+\s+(?:of|in)\s+`?" + _FILE,
-    r"`?" + _FILE + r"`?#L\d+",
-    r"`" + _FILE + r"`:\s*L?\d+",
-    r"`?" + _FILE + r"`?:\s+L?\d+\s*[-–]\s*L?\d+",
-    r"`?" + _FILE + r"`?\s+L?\d+\s*[-–]\s*L?\d+\b",
+    r"\x60?" + _FILE + r"\x60?\s*,?\s*\(?\s*(?:lines?\s+\d+|L\d+)(?:\s*[-–]\s*L?\d+)?",
+    r"\x60?" + _FILE + r"\x60?\s*(?:,|\()\s*L?\d+\s*[-–]\s*L?\d+",
+    r"\x60?" + _FILE + r"\x60?:\d+\s+to\s+\d+",
+    r"\blines?\s+\d+\s*(?:[-–]|to)\s*\d+\s+(?:of|in)\s+\x60?" + _FILE,
+    r"\x60?" + _FILE + r"\x60?#L\d+",
+    r"\x60" + _FILE + r"\x60:\s*L?\d+",
+    r"\x60?" + _FILE + r"\x60?:\s+L?\d+\s*[-–]\s*L?\d+",
+    r"\x60?" + _FILE + r"\x60?\s+L?\d+\s*[-–]\s*L?\d+\b",
     _FILE + r":L\d+",  # `a.ts:L10-L12`: the "L" of the template's `path:L1-L2` is not part of a citation
 )]
 BARE_CITE = re.compile(r"(?<![\w/.:-])(?![\w.-]*://)" + _FILE + r":\d+(?:\s*[-–]\s*\d+)?\b")
@@ -92,7 +95,7 @@ def nonstd_citation(line: str):
         m = rx.search(line)
         if m:
             return m.group(0)
-    outside = re.sub(r"`[^`]*`", "", re.sub(r"\[Code:[^\]]*\]", "", line))
+    outside = re.sub(r"\x60[^\x60]*\x60", "", re.sub(r"\[Code:[^\]]*\]", "", line))
     m = BARE_CITE.search(re.sub(r"https?://\S+", "", outside))
     return m.group(0) if m else None
 # a page that says it is not finished is not delivered
@@ -117,13 +120,13 @@ SECRET_PATTERNS = [
     ("private-key", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     ("jwt", r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}"),
     ("bearer", r"\bBearer\s+[A-Za-z0-9._~+/-]{20,}"),
-    ("assignment", r"(?i)\b(?:password|passwd|secret|api[_-]?key|token)['\"]?\s*(?:=>|[:=])\s*['\"]?[^\s'\"`<>{}\]$()]{8,}"),
+    ("assignment", r"(?i)\b(?:password|passwd|secret|api[_-]?key|token)['\"]?\s*(?:=>|[:=])\s*['\"]?[^\s'\"\x60<>{}\]$()]{8,}"),
 ]
 EMAIL_ALLOW = re.compile(r"@(?:example\.(?:com|org|net)|test\.(?:com|local)|localhost)\b|^(?:noreply|no-reply|user|someone)@", re.I)
 ID_TOKEN = re.compile(r"^(?:R\d{2}\.\d+|I[1-5]|S\d+|Q\d{2}\.\d+|C\d{2}\.\d+|D\d+|K\d+|L\d+|P[012])(?:[,\s]+(?:R\d{2}\.\d+|I[1-5]|S\d+|Q\d{2}\.\d+|D\d+|K\d+))*$")
 STATUS_TOKEN = re.compile(r"^(?:COVERED(?: \(code only\))?|PARTIAL|BLOCKED|PROTECTED|ABSENT|UNKNOWN|_pending_|unknown(?: \(D\d+\))?|yes|no)$")
 CODE_LIKE = re.compile(r"::|\(\)|->|=|\w/\w|[a-z][A-Z]|\b[A-Z0-9]+_[A-Z0-9_]+\b|\b[a-z0-9]+_[a-z0-9_]+\b|\w\.\w+\(|\.(?:php|tsx?|jsx?|py|rb|go|rs|java|kt|cs|swift|scala|exs?|c|h|cpp|hpp|tpl|sql|ya?ml|json|toml|proto|tf|sh)\b")
-CAMEL_WORD = re.compile(r"(?<![`/\w.@-])[a-z]+(?:[A-Z][a-z0-9]+)+(?![`\w(/.-])")
+CAMEL_WORD = re.compile(r"(?<![\x60/\w.@-])[a-z]+(?:[A-Z][a-z0-9]+)+(?![\x60\w(/.-])")
 IMPACT_OK = re.compile(r"\d|\bunknown\s*\(\s*D\d+\s*\)", re.I)
 
 
@@ -153,7 +156,7 @@ class Report:
 
 
 def cell_value(cell: str) -> str:
-    return re.sub(r"[`*_]", "", cell).strip().upper()
+    return re.sub(r"[\x60*_]", "", cell).strip().upper()
 
 
 # ---------------------------------------------------------------- domain checks
@@ -252,7 +255,7 @@ def check_domain(path: Path, rep: Report, delivering: bool = False) -> dict:
                     if "[Search:" not in row and n_cites < 2:
                         rep.warn(path, ln + 1, "absence",
                                  "ABSENT verdict without search evidence: cite the body read in ranges or "
-                                 "`[Search: <query> in <scope> → <n> hits]`, or make it a question")
+                                 "\x60[Search: <query> in <scope> → <n> hits]\x60, or make it a question")
     if computed == "COVERED":
         checks = re.findall(r"result\s*:\s*(\w[\w ]*)", fields.get("integration", ""), re.I)
         rules = find_section(secs, "Business rules", 2)
@@ -343,7 +346,7 @@ def check_citations(dossier, files: list, prio_of: dict, rep: Report, extract_di
                 continue
             cited = code[c.l1 - 1:c.l2]
             if c.symbol:
-                sym = re.split(r"::|\.|#|->", c.symbol.strip("` "))[-1].strip("`() ")
+                sym = re.split(r"::|\.|#|->", c.symbol.strip("\x60 "))[-1].strip("\x60() ")
                 sym = re.sub(r"\(.*$", "", sym)
                 window = "\n".join(code[max(0, c.l1 - 150):c.l2 + 1])  # may be the enclosing method
                 if sym and re.match(r"^[A-Za-z_$][\w$]*$", sym) and sym not in window:
@@ -398,7 +401,7 @@ def rounds_of(cdir: Path, stem: str) -> list:
     return sorted(out)
 
 
-SHEET_KEY = re.compile(r"^## (\d+)\. (\S+?):(\d+) — `(.+)`\s*$")
+SHEET_KEY = re.compile(r"^## (\d+)\. (\S+?):(\d+) — \x60(.+)\x60\s*$")
 
 
 def sheet_keys(sheet: Path) -> dict:
@@ -454,7 +457,7 @@ def verified_keys(cdir: Path) -> "Verified":
 
 def write_sheets(extract_dir: Path, sheets: dict):
     """One sheet per file. Once a sheet has its verifier table, a new extraction writes only a
-    delta sheet (`<file>.citations-<k>.md`) with the citations no verdict covers — new, moved or
+    delta sheet ('<file>.citations-<k>.md') with the citations no verdict covers — new, moved or
     reworded since. Gray-area lines are included: a gray tag does not exempt a citation."""
     extract_dir.mkdir(parents=True, exist_ok=True)
     # the sheets copy audited code and stay out of git; the verifiers' tables are the audit trail and are kept
@@ -485,22 +488,22 @@ def write_sheets(extract_dir: Path, sheets: dict):
                "For each citation: does the code below prove the claim? Judge what it does, not names or comments.", ""]
         for n, (c, cited) in enumerate(items, 1):
             where = c.raw if c.external else f"{c.repo.name}/{c.path}:{c.l1}-{c.l2}"
-            buf.append(f"## {n}. {f.name}:{c.line} — `{where}`")
+            buf.append(f"## {n}. {f.name}:{c.line} — \x60{where}\x60")
             buf.append(f"Claim: {c.context}")
             if cited is None:
                 buf.append("EXTERNAL dependency: fetch this file at the pinned version from the package's public "
                            "repository and judge it like the others; if you cannot fetch it, report it as failing.")
             else:
-                buf.append("```")
+                buf.append("\x60\x60\x60")
                 buf.extend(f"{c.l1 + k:>5}  {scrub(line)}" for k, line in enumerate(cited))
-                buf.append("```")
+                buf.append("\x60\x60\x60")
             buf.append("")
         target.write_text("\n".join(buf), encoding="utf-8")
 
 
 def unchanged_since_sheet(keys_now: set, entries: dict, n: int) -> bool:
-    """True when the file still holds sheet entry `n` as the verifier read it: the same cited code
-    with the same claim (`keys_now` are the file's current citation keys). Narrowing the range,
+    """True when the file still holds sheet entry 'n' as the verifier read it: the same cited code
+    with the same claim ('keys_now' are the file's current citation keys). Narrowing the range,
     removing the citation or rewording the claim each make it a different key."""
     return n in entries and entries[n] in keys_now
 
@@ -522,12 +525,12 @@ def check_coverage(dossier, rep: Report, current: dict, required: dict):
 
 
 def check_verifier_tables(dossier, rep: Report, delivered: bool, p0_stems: set, keys_by_stem: dict = None) -> dict:
-    """`.checks/<file>.verify.md`: one row per entry of the citation sheet, with a verdict
-    (`pass` / `fail`). The failures are the `fail` rows, never a typed number, so the tables, the
+    """'.checks/<file>.verify.md': one row per entry of the citation sheet, with a verdict
+    ('pass' / 'fail'). The failures are the 'fail' rows, never a typed number, so the tables, the
     sheets and the trust block must agree. This proves consistency, not authorship: a verdict
-    edited after the verifier wrote it is not detected. Every `fail` row needs an outcome that says
-    what was done (`fixed: narrowed to L12-L18`, `downgraded: now a question Q01.3`,
-    `rejected: <why>, L12-L18`). At delivery every P0 file with citations needs its table."""
+    edited after the verifier wrote it is not detected. Every 'fail' row needs an outcome that says
+    what was done ('fixed: narrowed to L12-L18', 'downgraded: now a question Q01.3',
+    'rejected: <why>, L12-L18'). At delivery every P0 file with citations needs its table."""
     out = {"checked": 0, "failed": 0, "open": 0, "tables": 0, "rejected": 0, "rounds": 0}
     cdir = dossier.root / ".checks"
     if delivered:
@@ -718,7 +721,7 @@ def lint_business(f: Path, lines: list, start: int, end: int, rep: Report, level
     fence = False
     for idx in range(start, end):
         line = lines[idx]
-        if re.match(r"^\s*(```|~~~)", line):
+        if re.match(r"^\s*(\x60\x60\x60|~~~)", line):
             fence = not fence
             continue
         if fence:
@@ -732,13 +735,13 @@ def lint_business(f: Path, lines: list, start: int, end: int, rep: Report, level
         for ci, cell in enumerate(cells):
             if ci in cols:
                 continue
-            for tok in re.findall(r"`([^`]+)`", cell):
+            for tok in re.findall(r"\x60([^\x60]+)\x60", cell):
                 t = tok.strip()
                 if t.startswith("[") or ID_TOKEN.match(t) or STATUS_TOKEN.match(t):
                     continue
                 if CODE_LIKE.search(t):
-                    report(f, idx + 1, "business-text", f"code term `{t[:50]}` in product text — say it in business words")
-            plain = re.sub(r"`[^`]*`|\[[^\]]*\]\([^)]*\)|https?://\S+", "", cell)
+                    report(f, idx + 1, "business-text", f"code term \x60{t[:50]}\x60 in product text — say it in business words")
+            plain = re.sub(r"\x60[^\x60]*\x60|\[[^\]]*\]\([^)]*\)|https?://\S+", "", cell)
             for w in CAMEL_WORD.findall(plain):
                 report(f, idx + 1, "business-text", f"code-like word '{w}' in product text")
 
@@ -947,7 +950,7 @@ def check_diagrams(f: Path, text: str, secs: list, mode: str, rep: Report, deplo
             rep.err(f, s4.start + 1, "diagrams", "section 4 needs a **Deployment** part: a Mermaid flowchart of the runtime units "
                                                  "(services, workers, schedules, stores) from the repo's deployment files, or "
                                                  "'none described in the repos'")
-        elif "```mermaid" not in dep.group(1) and deploy_files:
+        elif "\x60\x60\x60mermaid" not in dep.group(1) and deploy_files:
             rep.err(f, s4.start + 1, "diagrams", f"the repos hold deployment files ({', '.join(deploy_files[:3])}"
                                                  f"{'…' if len(deploy_files) > 3 else ''}): draw the **Deployment** view from them")
     if s5:
@@ -965,7 +968,7 @@ def check_diagrams(f: Path, text: str, secs: list, mode: str, rep: Report, deplo
         found, n_cites = sources_block(lines, start + len(block) + 1)
         if not found or not n_cites:
             rep.err(f, start, "diagrams", "diagram without a 'Sources:' line right after it citing the code it draws "
-                                          "(`path:L1-L2`, one per node or edge, as a list under the line)")
+                                          "(\x60path:L1-L2\x60, one per node or edge, as a list under the line)")
             continue
         size = diagram_nodes(kind, block)
         need = max(1, (size + 1) // 2)
@@ -1034,7 +1037,7 @@ def check_readme_evidence(f: Path, text: str, secs: list, rep: Report):
     start = part1.start if part1 else len(text.splitlines())
     in_code = False
     for i, line in enumerate(text.splitlines(), 1):
-        if line.lstrip().startswith("```"):
+        if line.lstrip().startswith("\x60\x60\x60"):
             in_code = not in_code
         if in_code or i in trust_lines or not ABSOLUTE.search(line) or line.lstrip().startswith(("|", "#", ">")):
             continue
@@ -1056,7 +1059,7 @@ def check_readme(dossier, domains: list, rep: Report, mode: str, vstats: dict):
     secs = sections(text)
     pending = bool(PENDING.search(text))
     if pending:
-        rep.err(f, None, "structure", "README.md still has `_pending_` sections: it cannot be delivered")
+        rep.err(f, None, "structure", "README.md still has \x60_pending_\x60 sections: it cannot be delivered")
     for s in (TRIAGE_SECTIONS if mode == "triage" else README_SECTIONS):
         sec = find_section(secs, s)
         if not sec:
@@ -1312,11 +1315,11 @@ def check_readme(dossier, domains: list, rep: Report, mode: str, vstats: dict):
     fence = False
     for i in range(0, end):
         line = lines[i]
-        if re.match(r"^\s*(```|~~~)", line):
+        if re.match(r"^\s*(\x60\x60\x60|~~~)", line):
             fence = not fence
         if fence or line.startswith(">") or (i + 1) in gl_lines:
             continue
-        plain = re.sub(r"`[^`]*`|\[[^\]]*\]|https?://\S+", "", line)
+        plain = re.sub(r"\x60[^\x60]*\x60|\[[^\]]*\]|https?://\S+", "", line)
         for w in CODE_WORDS.findall(plain):
             if w.lower() not in defined_terms:
                 rep.warn(f, i + 1, "business-text", f"'{w}' reads as code to a product owner: say it in business words, "
@@ -1453,7 +1456,7 @@ def main() -> int:
         for i, line in enumerate(read_text(md).splitlines(), 1):
             bad = nonstd_citation(line)
             if bad:
-                rep.err(md, i, "citation", f"'{bad}' is a citation the check cannot resolve: write it as `path:L1-L2`")
+                rep.err(md, i, "citation", f"'{bad}' is a citation the check cannot resolve: write it as \x60path:L1-L2\x60")
     check_mermaid(all_md, rep)
     delivered = not wanted and dossier.readme.is_file()
     p0_stems = {d["file"][:-3] for d in domains if d["priority"] == "P0"} | {

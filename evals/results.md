@@ -150,6 +150,6 @@ No impact in any dossier is a number: a code-only audit cannot count occurrences
 
 ## Test logs
 
-Last run, 2026-11-30, on the working tree of version 16:
-- Python 3.15.2 (Windows): `python -m unittest discover -s scripts/tests` → `Ran 175 tests … OK`; `python -m unittest discover -s evals/tests` → `Ran 13 tests … OK`.
-- Python 3.8 (`python:3.8-slim`, Docker): the same two commands → `Ran 175 tests … OK` and `Ran 13 tests … OK`.
+Last run, 2026-12-01, on the working tree of version 16:
+- Python 3.15.2 (Windows): `python -m unittest discover -s scripts/tests` → `Ran 176 tests … OK`; `python -m unittest discover -s evals/tests` → `Ran 13 tests … OK`.
+- Python 3.8 (`python:3.8-slim`, Docker): the same two commands → `Ran 176 tests … OK` and `Ran 13 tests … OK`.
