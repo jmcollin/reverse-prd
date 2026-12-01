@@ -1,0 +1,39 @@
+diff --git a/crates/common_utils/src/types.rs b/crates/common_utils/src/types.rs
+index 884c32f..051c67e 100644
+--- a/crates/common_utils/src/types.rs
++++ b/crates/common_utils/src/types.rs
+@@ -110,7 +110,7 @@ impl<const PRECISION: u8> Percentage<PRECISION> {
+                 "Cannot calculate percentage for amount greater than {max_amount}",
+             ))
+         } else {
+-            let result = (amount as f64 * (self.percentage / 100.0)).ceil() as i64;
++            let result = (amount as f64 * (self.percentage / 100.0)).floor() as i64;
+             Ok(MinorUnit::new(result))
+         }
+     }
+diff --git a/crates/hyperswitch_domain_models/src/refunds.rs b/crates/hyperswitch_domain_models/src/refunds.rs
+index 80e3716..6c318f0 100644
+--- a/crates/hyperswitch_domain_models/src/refunds.rs
++++ b/crates/hyperswitch_domain_models/src/refunds.rs
+@@ -267,7 +267,7 @@ pub fn validate_surcharge_order_amount(
+             },
+         ));
+     }
+-    if requested > remaining {
++    if requested >= remaining {
+         return Err(error_stack::Report::new(
+             errors::api_error_response::ApiErrorResponse::PreconditionFailed {
+                 message: "Requested refund amount exceeds the remaining refundable order amount."
+diff --git a/crates/router/src/core/refunds/surcharge.rs b/crates/router/src/core/refunds/surcharge.rs
+index 553963d..4de9d6c 100644
+--- a/crates/router/src/core/refunds/surcharge.rs
++++ b/crates/router/src/core/refunds/surcharge.rs
+@@ -109,7 +109,7 @@ impl SurchargeRefundBalances {
+     ) -> bool {
+         previous_refunds
+             .iter()
+-            .all(|refund| refund.refund_status.is_failure())
++            .any(|refund| refund.refund_status.is_failure())
+             && requested.is_none()
+     }
+ 

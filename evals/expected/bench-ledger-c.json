@@ -1,0 +1,106 @@
+{
+  "case": "bench-ledger-c",
+  "stack": "Go",
+  "upstream": "https://github.com/formancehq/ledger @ 39f2fae86e710f8df5baa6cfac69f493b031e30b",
+  "commit": "5ed7126ba60eb0bb87a872dbea950edcedca2780",
+  "ground_truth": "3 planted defects (patch in seeds/bench-ledger-c.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "51",
+      "title": "Double-entry invariant only rejects inputs exceeding outputs, so one-sided imbalances pass",
+      "keywords": [
+        [
+          "double-entry",
+          "double entry",
+          "invariant",
+          "balance",
+          "volume"
+        ],
+        [
+          "only",
+          "one-sided",
+          "exceed",
+          "imbalance",
+          "unbalanced",
+          "inequality",
+          "weaker",
+          "ignore"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "internal/infra/state/write_set.go",
+          "lines": [
+            1575,
+            1575
+          ]
+        }
+      ]
+    },
+    {
+      "id": "52",
+      "title": "Template usage count no longer adds the new batch delta, so billing counts stay frozen",
+      "keywords": [
+        [
+          "usage",
+          "template",
+          "count",
+          "billing",
+          "metering"
+        ],
+        [
+          "missing",
+          "reset",
+          "ignore",
+          "ignores",
+          "drop",
+          "dropped",
+          "overwrite",
+          "never",
+          "discard",
+          "not add"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "internal/application/usagebuilder/process_audit.go",
+          "lines": [
+            744,
+            744
+          ]
+        }
+      ]
+    },
+    {
+      "id": "53",
+      "title": "Idempotency key expiry is exclusive at the boundary, so a key is still replayable at its expires_at instant",
+      "keywords": [
+        [
+          "idempot",
+          "expir",
+          "key"
+        ],
+        [
+          "boundary",
+          "off-by-one",
+          "inclusive",
+          "exact",
+          "equal",
+          "same instant",
+          "late",
+          "still valid",
+          "one microsecond"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "internal/infra/state/idempotency_store.go",
+          "lines": [
+            71,
+            71
+          ]
+        }
+      ]
+    }
+  ]
+}

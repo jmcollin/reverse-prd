@@ -1,0 +1,39 @@
+diff --git a/internal/application/usagebuilder/process_audit.go b/internal/application/usagebuilder/process_audit.go
+index 9ac81ac..935717a 100644
+--- a/internal/application/usagebuilder/process_audit.go
++++ b/internal/application/usagebuilder/process_audit.go
+@@ -741,7 +741,7 @@ func applyDelta(current uint64, delta counterDelta) uint64 {
+ func mergeTemplateUsage(current *commonpb.TemplateUsage, delta templateDelta) *commonpb.TemplateUsage {
+ 	next := &commonpb.TemplateUsage{}
+ 	if current != nil {
+-		next.Count = current.GetCount() + delta.count
++		next.Count = current.GetCount()
+ 		next.LastUsed = current.GetLastUsed()
+ 	} else {
+ 		next.Count = delta.count
+diff --git a/internal/infra/state/idempotency_store.go b/internal/infra/state/idempotency_store.go
+index 00e0772..e732464 100644
+--- a/internal/infra/state/idempotency_store.go
++++ b/internal/infra/state/idempotency_store.go
+@@ -68,7 +68,7 @@ func (s *IdempotencyStore) IsExpired(value *commonpb.IdempotencyKeyValue, nowMic
+ // identical on every node. Shared with the backup restore path so its overwrite
+ // guard uses the same rule as the FSM.
+ func IdempotencyExpired(expiresAt, nowMicros uint64) bool {
+-	return expiresAt != 0 && nowMicros >= expiresAt
++	return expiresAt != 0 && nowMicros > expiresAt
+ }
+ 
+ // IdempotencyEvicted reports whether an outcome with the given expires_at has
+diff --git a/internal/infra/state/write_set.go b/internal/infra/state/write_set.go
+index 7efe5cf..88f32dd 100644
+--- a/internal/infra/state/write_set.go
++++ b/internal/infra/state/write_set.go
+@@ -1572,7 +1572,7 @@ func checkDoubleEntryInvariant(
+ 		addVolumeSideDelta(&outputSum, &tmp, &scratch, update.New.GetOutput(), oldOutput)
+ 	}
+ 
+-	if !inputSum.Eq(&outputSum) {
++	if inputSum.Gt(&outputSum) {
+ 		return &ErrDoubleEntryInvariantViolated{
+ 			InputSum:  inputSum.Dec(),
+ 			OutputSum: outputSum.Dec(),

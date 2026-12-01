@@ -1,0 +1,5 @@
+{
+  "case": "oss-ledger",
+  "note": "public Go repository formancehq/ledger @ 39f2fae86e710f8df5baa6cfac69f493b031e30b; no ground truth: the run measures that the method works end to end on Go (gate, verification rounds, cost), not recall",
+  "findings": []
+}

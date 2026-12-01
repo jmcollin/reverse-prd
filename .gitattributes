@@ -1,0 +1,4 @@
+# Keep the eval harness out of exported bundles (git archive, which skill scans run on);
+# results.md stays because SKILL.md and the templates cite it.
+evals/** export-ignore
+evals/results.md -export-ignore

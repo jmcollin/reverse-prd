@@ -1,0 +1,31 @@
+--- a/lnbits/core/services/fiat_providers.py
++++ b/lnbits/core/services/fiat_providers.py
+@@ -57,7 +57,7 @@
+         return FiatPaymentPendingStatus()
+     fiat_status = await fiat_provider.get_invoice_status(checking_id)
+ 
+-    if fiat_status.success:
++    if fiat_status.success or fiat_status.pending:
+         payment.status = PaymentState.SUCCESS.value
+         await update_payment(payment)
+         await handle_fiat_payment_confirmation(payment)
+@@ -94,8 +94,6 @@
+             f"Tolerance: {tolerance_seconds} seconds"
+         )
+ 
+-        raise ValueError("Timestamp outside tolerance." f"Timestamp: {timestamp}")
+-
+     signed_payload = f"{timestamp}.{payload.decode()}"
+ 
+     # Compute HMAC SHA256 using the webhook secret
+--- a/lnbits/settings.py
++++ b/lnbits/settings.py
+@@ -54,7 +54,7 @@
+ class UsersSettings(LNbitsSettings):
+     lnbits_admin_users: list[str] = Field(default=[])
+     lnbits_allowed_users: list[str] = Field(default=[])
+-    lnbits_allow_new_accounts: bool = Field(default=False)
++    lnbits_allow_new_accounts: bool = Field(default=True)
+ 
+     lnbits_ln_address_mode: Literal[
+         "core_first", "extension_first", "extension_only"

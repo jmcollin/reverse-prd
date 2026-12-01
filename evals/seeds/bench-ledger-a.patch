@@ -1,0 +1,40 @@
+--- a/internal/adapter/auth/scopes.go
++++ b/internal/adapter/auth/scopes.go
+@@ -154,10 +154,10 @@
+ // HasScope checks whether the effective scope set contains all required scopes.
+ func HasScope(effective map[Scope]struct{}, required ...Scope) bool {
+ 	for _, s := range required {
+-		if _, ok := effective[s]; !ok {
+-			return false
++		if _, ok := effective[s]; ok {
++			return true
+ 		}
+ 	}
+ 
+-	return true
++	return len(required) == 0
+ }
+--- a/internal/domain/processing/processor_posting.go
++++ b/internal/domain/processing/processor_posting.go
+@@ -124,8 +124,8 @@
+ 		var outputValue, outputPlusAmount uint256.Int
+ 		sourceVol.GetOutput().IntoUint256(&outputValue)
+ 
+-		sum, overflow := outputPlusAmount.AddOverflow(&outputValue, &amount)
+-		if overflow || inputValue.Lt(sum) {
++		_, overflow := outputPlusAmount.AddOverflow(&outputValue, &amount)
++		if overflow || inputValue.Lt(&outputValue) {
+ 			// Only compute signed balance for the error message
+ 			balanceBig := new(big.Int).Sub(inputValue.ToBig(), outputValue.ToBig())
+ 
+--- a/internal/domain/processing/processor_transaction.go
++++ b/internal/domain/processing/processor_transaction.go
+@@ -30,7 +30,7 @@
+ 
+ 		existingRef, err := s.TransactionReferences().Get(refKey)
+ 		if err != nil && !errors.Is(err, domain.ErrNotFound) {
+-			return nil, domain.StoreFailure("checking transaction reference", err)
++			existingRef = nil
+ 		}
+ 
+ 		if existingRef != nil {

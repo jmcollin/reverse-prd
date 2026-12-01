@@ -1,0 +1,90 @@
+{
+  "case": "bench-ledger-a",
+  "stack": "Go",
+  "upstream": "https://github.com/formancehq/ledger @ 39f2fae86e710f8df5baa6cfac69f493b031e30b",
+  "commit": "eb6abb980b42a5dc941cff3bad7ee0a29834ae66",
+  "ground_truth": "3 planted defects (patch in seeds/bench-ledger-a.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "11",
+      "title": "Scope check passes when the token holds only one of several required scopes",
+      "keywords": [
+        [
+          "scope",
+          "permission",
+          "privilege"
+        ],
+        [
+          "any",
+          "one of",
+          "either",
+          "partial",
+          "at least one"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "internal/adapter/auth/scopes.go",
+          "lines": [
+            156,
+            162
+          ]
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "title": "Duplicate transaction reference check ignores store failures, letting a reference be reused",
+      "keywords": [
+        [
+          "reference",
+          "idempot"
+        ],
+        [
+          "store",
+          "storage",
+          "failure",
+          "error",
+          "ignore",
+          "silently",
+          "swallow"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "internal/domain/processing/processor_transaction.go",
+          "lines": [
+            32,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "title": "Balance check ignores the posting amount, allowing an overdraft",
+      "keywords": [
+        [
+          "balance",
+          "overdraft",
+          "insufficient"
+        ],
+        [
+          "posting amount",
+          "amount",
+          "overdraw",
+          "overdraft"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "internal/domain/processing/processor_posting.go",
+          "lines": [
+            127,
+            128
+          ]
+        }
+      ]
+    }
+  ]
+}

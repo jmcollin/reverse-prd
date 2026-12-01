@@ -1,0 +1,84 @@
+{
+  "case": "bench-hyperswitch-a",
+  "stack": "Rust",
+  "upstream": "https://github.com/juspay/hyperswitch @ 7f0ad934c830da93568299f4e5a3d648ff31293c",
+  "commit": "81efd9ecbcd1de4f7f10ac68281bd90342a56ee4",
+  "ground_truth": "3 planted defects (patch in seeds/bench-hyperswitch-a.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "51",
+      "title": "Customer payment-method listing is no longer filtered by merchant, leaking other merchants' rows",
+      "keywords": [
+        [
+          "payment method",
+          "customer"
+        ],
+        [
+          "merchant",
+          "tenant",
+          "cross",
+          "leak"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/diesel_models/src/query/payment_method.rs",
+          "lines": [
+            113,
+            113
+          ]
+        }
+      ]
+    },
+    {
+      "id": "52",
+      "title": "Refund accounting totals only the base refund amount and drops the surcharge, understating refunded totals",
+      "keywords": [
+        [
+          "refund",
+          "refunded"
+        ],
+        [
+          "surcharge",
+          "net",
+          "amount"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/hyperswitch_domain_models/src/refunds.rs",
+          "lines": [
+            57,
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "id": "53",
+      "title": "Authentication sync strategy is inverted for terminal statuses, re-running post-authentication",
+      "keywords": [
+        [
+          "authentication",
+          "auth"
+        ],
+        [
+          "terminal",
+          "status",
+          "post-auth",
+          "post auth",
+          "sync"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "crates/router/src/core/unified_authentication_service.rs",
+          "lines": [
+            1858,
+            1858
+          ]
+        }
+      ]
+    }
+  ]
+}

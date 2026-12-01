@@ -1,0 +1,102 @@
+{
+  "case": "bench-lnbits-c",
+  "stack": "Python",
+  "upstream": "https://github.com/lnbits/lnbits @ 08e9bb6396b3e67e48987b37d0de0252ef21bd36",
+  "commit": "025ee2e677da29d786eab3d3e9bb16ee9faabb0f",
+  "ground_truth": "3 planted defects (patch in seeds/bench-lnbits-c.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "71",
+      "title": "Deleting a payment by checking id no longer checks the owning wallet, so any wallet's record can be removed",
+      "keywords": [
+        [
+          "delete",
+          "payment",
+          "wallet"
+        ],
+        [
+          "owner",
+          "other wallet",
+          "any wallet",
+          "cross",
+          "scope",
+          "unscoped",
+          "filter",
+          "tenant"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/core/crud/payments.py",
+          "lines": [
+            562,
+            562
+          ]
+        }
+      ]
+    },
+    {
+      "id": "72",
+      "title": "Service fee waiver condition is inverted: internal payments are charged and external ones are waived",
+      "keywords": [
+        [
+          "fee",
+          "service fee",
+          "waiver",
+          "waive"
+        ],
+        [
+          "inverted",
+          "reversed",
+          "condition",
+          "internal",
+          "ignore_internal",
+          "wrong way",
+          "backwards"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/core/services/payments.py",
+          "lines": [
+            536,
+            536
+          ]
+        }
+      ]
+    },
+    {
+      "id": "73",
+      "title": "Fiat-to-satoshi conversion divides by the rate instead of multiplying, producing wildly wrong invoice amounts",
+      "keywords": [
+        [
+          "fiat",
+          "exchange",
+          "rate",
+          "conversion",
+          "sats",
+          "satoshi"
+        ],
+        [
+          "divide",
+          "division",
+          "inverted",
+          "reversed",
+          "wrong direction",
+          "amount / rate",
+          "multiply",
+          "instead of"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "lnbits/utils/exchange_rates.py",
+          "lines": [
+            351,
+            351
+          ]
+        }
+      ]
+    }
+  ]
+}

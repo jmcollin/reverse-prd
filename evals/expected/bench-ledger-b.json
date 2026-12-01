@@ -1,0 +1,87 @@
+{
+  "case": "bench-ledger-b",
+  "stack": "Go",
+  "upstream": "https://github.com/formancehq/ledger @ 39f2fae86e710f8df5baa6cfac69f493b031e30b",
+  "commit": "05890f3f93dfaa23bad36a4f6221d9102353a0f3",
+  "ground_truth": "3 planted defects (patch in seeds/bench-ledger-b.patch); pre-existing real issues are not penalised",
+  "findings": [
+    {
+      "id": "21",
+      "title": "Revert does not record the original transaction as reverted, so it can be reverted again",
+      "keywords": [
+        [
+          "revert"
+        ],
+        [
+          "twice",
+          "repeat",
+          "again",
+          "double",
+          "already",
+          "multiple",
+          "duplicate"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "internal/domain/processing/processor_revert_transaction.go",
+          "lines": [
+            139,
+            140
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "title": "Anonymous access defaults to read access on all ledger data",
+      "keywords": [
+        [
+          "anonymous",
+          "unauthenticated",
+          "no token"
+        ],
+        [
+          "default",
+          "read",
+          "public"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "cmd/server/server.go",
+          "lines": [
+            200,
+            200
+          ]
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "title": "Numscript destination volume input is computed from the destination output",
+      "keywords": [
+        [
+          "destination",
+          "volume",
+          "balance"
+        ],
+        [
+          "input",
+          "output",
+          "wrong field",
+          "incorrect"
+        ]
+      ],
+      "anchor_lines": [
+        {
+          "file": "internal/domain/processing/processor_transaction_numscript.go",
+          "lines": [
+            238,
+            238
+          ]
+        }
+      ]
+    }
+  ]
+}
